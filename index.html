@@ -39,7 +39,7 @@
       <section id="homeView" class="h-full flex flex-col gap-2 sm:gap-3">
         <div class="text-center shrink-0">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">
-            <span>📍 State it right</span><span class="text-red-300">•</span><span class="text-[10px] uppercase">1-Minute Challenge</span>
+            <span>📍 State it Right</span><span class="text-red-300">•</span><span class="text-[10px] uppercase">1-Minute Challenge</span>
           </div>
           <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Choose a Question Set</h1>
           <p class="hidden sm:block text-xs text-slate-600 mt-0.5">Choose a set. Review all <b>6 questions</b> for <b>1:00</b>, then unlock every answer and the India map.</p>
@@ -80,8 +80,21 @@
               <span id="mapRegion" class="text-[10px] px-2 py-1 rounded bg-white/10 text-amber-200 h-fit">Central India</span>
             </div>
             <div class="flex-1 min-h-0 flex items-center justify-center p-2 bg-sky-50/50">
-              <svg id="indiaMap" viewBox="0 0 500 540" class="h-full max-w-full" role="img" aria-label="Map of India with quiz locations">
-                <path d="M135 55L158 32 185 38 208 55 222 72 204 88 194 106 192 122 215 138 242 156 274 174 308 182 328 182 336 168 344 166 350 184 368 186 392 176 418 156 446 142 470 156 474 176 456 196 444 218 434 248 424 266 414 256 408 232 398 228 394 212 368 214 352 212 342 224 334 246 328 264 314 268 302 288 284 308 254 328 228 348 208 368 198 394 194 422 184 446 166 474 154 480 142 462 130 434 118 398 108 358 102 318 98 286 84 282 66 294 46 286 36 270 52 258 40 246 56 234 78 226 68 204 84 182 106 162 118 140 124 118 118 98 128 76Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <svg id="indiaMap" viewBox="0 0 500 540" class="h-full max-w-full" role="img" aria-label="Map of India including complete Jammu & Kashmir and Ladakh">
+                <!-- Complete India Mainland including full Jammu & Kashmir (PoK, Gilgit-Baltistan) and Ladakh (Aksai Chin) -->
+                <path d="M124 24 L144 14 L168 18 L188 30 L212 36 L232 48 L226 68 L212 84 L198 102 L195 120 L218 136 L245 154 L276 172 L310 180 L330 180 L338 166 L346 164 L352 182 L370 184 L394 174 L420 154 L448 140 L472 154 L476 174 L458 194 L446 216 L436 246 L426 264 L416 254 L410 230 L400 226 L396 210 L370 212 L354 210 L344 222 L336 244 L330 262 L316 266 L304 286 L286 306 L256 326 L230 346 L210 366 L200 392 L196 420 L186 444 L168 472 L156 478 L144 460 L132 432 L120 396 L110 356 L104 316 L100 284 L86 280 L68 292 L48 284 L38 268 L54 256 L42 244 L58 232 L80 224 L70 202 L86 180 L108 160 L120 138 L126 116 L118 96 L106 82 L100 66 L108 50 L114 34 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Lakshadweep Islands -->
+                <g fill="#cbd5e1" stroke="#64748b" stroke-width="1.2">
+                  <circle cx="92" cy="432" r="3.5"/>
+                  <circle cx="96" cy="446" r="4"/>
+                  <circle cx="94" cy="462" r="3"/>
+                </g>
+                <!-- Andaman & Nicobar Islands -->
+                <g fill="#cbd5e1" stroke="#64748b" stroke-width="1.5">
+                  <path d="M406 378 L412 376 L414 396 L409 412 L404 408 Z"/>
+                  <path d="M406 420 L412 419 L413 432 L407 434 Z"/>
+                  <path d="M412 454 L418 452 L422 470 L416 474 Z"/>
+                </g>
                 <g id="pins"></g>
               </svg>
             </div>
@@ -173,19 +186,19 @@ function renderQuestions(revealed){
     document.querySelectorAll(".question-card").forEach(el=>{let i=+el.dataset.i;el.onclick=()=>highlight(i)});
   }
 }
-function project(lat,lon){return{x:20+(lon-67.5)/(98-67.5)*460,y:510-(lat-6)/(37.5-6)*485}}
+function project(lat,lon){return{x:22+(lon-68.0)/(97.5-68.0)*456,y:495-(lat-6.5)/(37.2-6.5)*478}}
 function renderMap(){
   $("pins").innerHTML="";$("mapLegend").innerHTML="";
   current.items.forEach((q,i)=>{
-    let p=project(q[5],q[6]),g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.i=i;g.setAttribute("transform",`translate(${p.x},${p.y})`);
+    let p=project(q[5],q[6]),g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.i=i;g.style.cursor="pointer";g.setAttribute("transform",`translate(${p.x},${p.y})`);
     g.innerHTML=`<circle r="13" fill="#1e1b4b" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${i+1}</text>`;
     g.onclick=()=>highlight(i);$("pins").appendChild(g);
-    let b=document.createElement("button");b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] min-w-0";b.innerHTML=`<b class="w-4 h-4 rounded bg-indigo-950 text-white flex items-center justify-center">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;b.onclick=()=>highlight(i);$("mapLegend").appendChild(b);
+    let b=document.createElement("button");b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] min-w-0";b.innerHTML=`<b class="w-4 h-4 rounded bg-indigo-950 text-white flex items-center justify-center shrink-0">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;b.onclick=()=>highlight(i);$("mapLegend").appendChild(b);
   });highlight(0);
 }
 function highlight(i){
   if(phase!=="REVEALED")return;let q=current.items[i];$("mapState").textContent=q[1];$("mapCapital").textContent="Capital: "+q[4];$("mapRegion").textContent=q[3];
-  document.querySelectorAll(".question-card").forEach(el=>el.classList.toggle("ring-2",+el.dataset.i===i));document.querySelectorAll(".question-card").forEach(el=>el.classList.toggle("ring-amber-500",+el.dataset.i===i));
+  document.querySelectorAll(".question-card").forEach(el=>{el.classList.toggle("ring-2",+el.dataset.i===i);el.classList.toggle("ring-amber-500",+el.dataset.i===i)});
   document.querySelectorAll("#pins g").forEach(el=>{let c=el.querySelector("circle");c.setAttribute("fill",+el.dataset.i===i?"#d97706":"#1e1b4b")});
   document.querySelectorAll(".map-pill").forEach(el=>{el.classList.toggle("border-amber-500",+el.dataset.i===i);el.classList.toggle("bg-amber-50",+el.dataset.i===i)});
 }
@@ -226,8 +239,8 @@ document.addEventListener("keydown",e=>{
  if($("quizView").classList.contains("hidden"))return;
  if(e.code==="Space"&&phase==="ACTIVE"){e.preventDefault();$("pause").click()}
  else if(e.code==="Enter"&&phase==="ACTIVE"){e.preventDefault();reveal()}
- else if(e.key.toLower==="r"){if(current)start(sets.indexOf(current))}
- else if(e.key.toLower()=="m"&&phase==="REVEALED")$("mapToggle").click();
+ else if(e.key.toLowerCase()==="r"){if(current)start(sets.indexOf(current))}
+ else if(e.key.toLowerCase()==="m"&&phase==="REVEALED")$("mapToggle").click();
  else if(e.key==="Escape")showHome();
 });
 renderSets();
