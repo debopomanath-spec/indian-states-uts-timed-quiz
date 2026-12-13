@@ -1,41 +1,236 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1e1b4b"><meta name="description" content="A timed interactive quiz about India's states and union territories.">
-<title>Indian States &amp; UTs Timed Quiz</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-body{font-family:Inter,sans-serif;background-color:#f8fafc;background-image:radial-gradient(at 0% 0%,rgba(255,153,51,.08) 0,transparent 50%),radial-gradient(at 100% 0%,rgba(19,136,8,.08) 0,transparent 50%),radial-gradient(at 50% 100%,rgba(30,58,138,.06) 0,transparent 50%);min-height:100vh}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes reveal{0%{opacity:0;transform:translateY(14px) scale(.97)}70%{opacity:1;transform:translateY(-2px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}.fade{animation:fade .35s ease-out}.reveal{animation:reveal .45s cubic-bezier(.16,1,.3,1)}.ring{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s linear,stroke .3s ease}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>State it right - States &amp; UTs Timed Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light}
+    html,body{height:100%;height:100dvh;overflow:hidden;margin:0}
+    body{font-family:"Plus Jakarta Sans",sans-serif;background:#f8fafc;background-image:radial-gradient(at 0 0,rgba(255,153,51,.09),transparent 50%),radial-gradient(at 100% 0,rgba(19,136,8,.08),transparent 50%),radial-gradient(at 50% 100%,rgba(30,58,138,.06),transparent 50%)}
+    .mono{font-family:"JetBrains Mono",monospace}
+    .reveal{animation:reveal .45s cubic-bezier(.16,1,.3,1)}
+    @keyframes reveal{from{opacity:0;transform:perspective(600px) rotateX(-16deg) translateY(6px)}to{opacity:1;transform:none}}
+    .ring{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s linear,stroke .3s ease}
+  </style>
 </head>
-<body class="text-slate-800 antialiased flex flex-col min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
-<header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30"><div class="h-1.5 flex"><div class="flex-1 bg-[#FF9933]"></div><div class="flex-1 bg-white"></div><div class="flex-1 bg-[#138808]"></div></div><div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4"><button id="brandHome" class="flex items-center gap-3 text-left"><span class="w-10 h-10 rounded-xl bg-indigo-950 text-amber-400 flex items-center justify-center text-xl">✺</span><span><b class="block text-base sm:text-lg font-extrabold text-slate-900">Bharat Geography Quiz</b><span class="text-xs text-slate-500 font-medium">States &amp; Union Territories Challenge</span></span></button><div class="flex gap-2"><button id="sound" class="px-3 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-200">🔊 <span id="soundText">Sound On</span></button><button id="allSets" class="hidden px-3 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">☰ All Sets</button></div></div></header>
-<main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12"><div class="w-full max-w-5xl">
-<section id="home" class="fade"><div class="text-center max-w-2xl mx-auto mb-10"><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200 mb-4">🟠 15-Second Timed Quiz Mode</span><h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">Choose a Question Set</h1><p class="text-slate-600 leading-relaxed">Select any of the 6 curated sets below. Each question stays on screen for <b class="text-slate-900">15 seconds</b>, then reveals the correct State or Union Territory before advancing.</p></div><div id="sets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div></section>
-<section id="quiz" class="hidden max-w-3xl mx-auto"><div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex gap-2.5"><span id="setBadge" class="px-3.5 py-1.5 rounded-xl bg-indigo-950 text-white text-sm font-bold"></span><span id="progress" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-bold"></span></div><div id="dots" class="flex items-center gap-2" aria-label="Question progress"></div></div><div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden"><div class="h-2 bg-slate-100"><div id="linear" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-indigo-600"></div></div><div class="p-6 sm:p-10"><div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100"><div class="flex items-center gap-3"><span id="phase" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200">Read &amp; Think</span><span id="paused" class="hidden px-3 py-1 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800">Paused</span></div><div class="flex items-center gap-3"><div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="#e2e8f0" stroke-width="5" fill="none"/><circle id="ring" class="ring" cx="32" cy="32" r="27" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="169.65" stroke-dashoffset="0"/></svg><span id="seconds" class="absolute text-xl font-extrabold tabular-nums">15</span></div><div><div id="timerLabel" class="text-xs font-bold uppercase text-slate-400">Seconds Left</div><div id="timerHint" class="text-xs text-slate-600">Answer reveals at 0s</div></div></div></div><div class="min-h-[120px] flex items-center"><h2 id="question" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 leading-snug"></h2></div><div class="mt-8"><div id="locked" class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 flex items-center justify-between gap-4"><span class="text-sm sm:text-base text-slate-500">🔒 Answer automatically appears when the 15-second timer completes...</span><button id="revealNow" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">Reveal Now</button></div><div id="answerBox" class="hidden reveal rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-6 shadow-lg"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><div class="text-xs font-bold uppercase tracking-widest text-emerald-100 mb-1">✓ Correct Answer</div><div id="answer" class="text-2xl sm:text-3xl font-extrabold"></div></div><div class="bg-black/20 rounded-xl px-4 py-2.5"><div id="nextCountdown" class="text-xs font-semibold text-emerald-100"></div><div class="w-28 h-1.5 bg-white/25 rounded-full overflow-hidden mt-1.5"><div id="revealBar" class="h-full bg-white transition-all"></div></div></div></div></div></div></div><div class="bg-slate-50 px-6 sm:px-10 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"><div class="flex gap-2"><button id="pause" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200">⏸ <span>Pause</span></button><button id="reset" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200">↻ <span class="hidden sm:inline">Reset Timer</span></button></div><button id="next" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-950 text-white">Next Question →</button></div></div></section>
-<section id="summary" class="hidden max-w-4xl mx-auto fade"><div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden"><div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white p-8 sm:p-10 text-center"><div class="text-4xl mb-3">✓</div><span id="summaryBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase bg-white/15 text-amber-300 mb-2"></span><h2 class="text-2xl sm:text-3xl font-extrabold mb-2">All 6 Questions Reviewed!</h2><p class="text-indigo-200">Here is a complete recap of this set. Ready for the next round?</p></div><div class="p-6 sm:p-8"><div id="summaryList" class="space-y-3.5"></div><div class="mt-8 pt-6 border-t flex flex-col sm:flex-row justify-center gap-3.5"><button id="replay" class="px-6 py-3 rounded-xl text-sm font-bold bg-slate-100">↻ Replay This Set</button><button id="nextSet" class="px-6 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white">Play Set 2 →</button><button id="choose" class="px-6 py-3 rounded-xl text-sm font-bold bg-indigo-950 text-white">Choose Another Set</button></div></div></div></section>
-</div></main><footer class="w-full py-5 text-center text-xs text-slate-400 border-t border-slate-200/60 bg-white/40">Indian States &amp; Union Territories Quiz · 15s Reading Timer · Auto-Reveal Mode</footer>
+<body class="text-slate-800 antialiased flex flex-col h-dvh overflow-hidden">
+  <header class="w-full shrink-0 bg-white/90 backdrop-blur border-b border-slate-200 z-30">
+    <div class="h-1 flex"><div class="flex-1 bg-[#FF9933]"></div><div class="flex-1 bg-white"></div><div class="flex-1 bg-[#138808]"></div></div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2">
+      <button id="brandHome" class="flex items-center gap-2 text-left">
+        <span class="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-lg">📍</span>
+        <span><b class="block text-sm sm:text-base text-slate-900">State it right</b><small class="hidden sm:block text-slate-500">States &amp; Union Territories · 1-Minute Set Challenge</small></span>
+      </button>
+      <div class="flex gap-2">
+        <button id="mapToggle" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Hide Map</button>
+        <button id="soundToggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">🔊 <span class="hidden md:inline" id="soundText">Sound On</span></button>
+        <button id="allSets" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">☰ All Sets</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 w-full overflow-hidden px-3 sm:px-5 py-2 sm:py-3">
+    <div class="w-full max-w-7xl mx-auto h-full min-h-0">
+      <section id="homeView" class="h-full flex flex-col gap-2 sm:gap-3">
+        <div class="text-center shrink-0">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">
+            <span>📍 State it right</span><span class="text-red-300">•</span><span class="text-[10px] uppercase">1-Minute Challenge</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Choose a Question Set</h1>
+          <p class="hidden sm:block text-xs text-slate-600 mt-0.5">Choose a set. Review all <b>6 questions</b> for <b>1:00</b>, then unlock every answer and the India map.</p>
+        </div>
+        <div id="setsGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 grid-rows-3 lg:grid-rows-2 gap-2.5 sm:gap-4"></div>
+      </section>
+
+      <section id="quizView" class="hidden h-full min-h-0 flex flex-col gap-2">
+        <div class="shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="h-1.5 bg-slate-100"><div id="linear" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600" style="width:100%"></div></div>
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2"><span id="setBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-950 text-white text-xs font-bold">Set 1</span><span id="phasePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">Round Active</span></div>
+              <h2 id="quizHeading" class="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">Answer All 6 Questions Before 00:00</h2>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 shrink-0">
+              <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#e2e8f0" stroke-width="7" fill="none"/><circle id="ring" class="ring" cx="40" cy="40" r="34" stroke="#10b981" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="213.63" stroke-dashoffset="0"/></svg>
+              <div><div class="text-[9px] font-bold uppercase text-slate-400" id="timerLabel">Time Left</div><div id="timer" class="mono text-xl sm:text-2xl font-extrabold">01:00</div></div>
+            </div>
+            <div id="controls" class="flex gap-1.5 shrink-0">
+              <button id="pause" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">⏸ <span id="pauseText">Pause</span></button>
+              <button id="reset" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">↻ <span class="hidden sm:inline">Reset</span></button>
+              <button id="revealNow" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-950 text-white">Reveal Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mobileTabs" class="hidden shrink-0 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200">
+          <button id="answersTab" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-950">Answers</button>
+          <button id="mapTab" class="py-1.5 rounded-lg text-xs font-bold text-slate-600">India Map</button>
+        </div>
+
+        <div id="content" class="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden">
+          <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden"></div>
+          <aside id="mapPanel" class="hidden h-full min-h-0 flex-col bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="shrink-0 px-3 py-2 bg-slate-900 text-white flex justify-between gap-2">
+              <div><b id="mapState" class="text-sm">Madhya Pradesh</b><div id="mapCapital" class="text-[10px] text-slate-300">Capital: Bhopal</div></div>
+              <span id="mapRegion" class="text-[10px] px-2 py-1 rounded bg-white/10 text-amber-200 h-fit">Central India</span>
+            </div>
+            <div class="flex-1 min-h-0 flex items-center justify-center p-2 bg-sky-50/50">
+              <svg id="indiaMap" viewBox="0 0 500 540" class="h-full max-w-full" role="img" aria-label="Map of India with quiz locations">
+                <path d="M135 55L158 32 185 38 208 55 222 72 204 88 194 106 192 122 215 138 242 156 274 174 308 182 328 182 336 168 344 166 350 184 368 186 392 176 418 156 446 142 470 156 474 176 456 196 444 218 434 248 424 266 414 256 408 232 398 228 394 212 368 214 352 212 342 224 334 246 328 264 314 268 302 288 284 308 254 328 228 348 208 368 198 394 194 422 184 446 166 474 154 480 142 462 130 434 118 398 108 358 102 318 98 286 84 282 66 294 46 286 36 270 52 258 40 246 56 234 78 226 68 204 84 182 106 162 118 140 124 118 118 98 128 76Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                <g id="pins"></g>
+              </svg>
+            </div>
+            <div id="mapLegend" class="shrink-0 p-2 border-t border-slate-200 grid grid-cols-3 gap-1.5"></div>
+          </aside>
+        </div>
+
+        <div id="postBar" class="hidden shrink-0 bg-white rounded-2xl px-3 py-2 border border-emerald-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase text-emerald-700">✓ All 6 Answers &amp; Map Locations Unlocked</span>
+          <div class="flex gap-2"><button id="replay" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100">Replay Set</button><button id="nextSet" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Next Set</button><button id="chooseAnother" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 text-white">All Sets</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
 <script>
 const sets=[
-{title:'Set 1',subtitle:'Central, West, North, East & South',color:'from-amber-500 to-orange-600',questions:[['In which Indian state is the city of MHOW (Military Headquarters of War)?','Madhya Pradesh (M.P)'],['Name the only Indian state where you find lions.','Gujarat'],['Where was the first planned city in India built?','Chandigarh'],['In which Indian state is Bodh Gaya, where Gautama Buddha attained enlightenment, located?','Bihar'],['This state gave birth to M.S. Swaminathan (Green Revolution).','Tamil Nadu'],['This state has the oldest functional refinery in India.','Assam']]},
-{title:'Set 2',subtitle:'Capitals, Caves, Coalfields & Deltas',color:'from-emerald-500 to-teal-600',questions:[['During British rule, the capital of India, Calcutta was shifted to which place?','Delhi'],['Stalactites, stalagmites, limestone caves and monoliths are abundantly found here. Identify the state.','Meghalaya'],['The largest coal field is located in this state.','Jharkhand'],['Name the largest state of India.','Rajasthan'],['The largest delta in the world is the Sunderbans. In which state is it present?','West Bengal (W.B)'],['The highest waterfall in India is in which state?','Karnataka']]},
-{title:'Set 3',subtitle:'Coasts, Lakes, Passes & Sacred Rivers',color:'from-indigo-600 to-blue-700',questions:[['Which former French colony is known for its French Quarter and the township of Auroville?','Puducherry'],['Famous for Loktak Lake, Siroi Lily and Sangai deer, name the state.','Manipur'],['Name the smallest state of India.','Goa'],['In which state do you find Chilika Lake, the largest coastal lagoon in India?','Odisha'],['Known as the Land of High Mountain Passes, which UT is home to Pangong Tso?','Ladakh'],['In which town do the Alaknanda and Bhagirathi unite to form the Ganga?','Uttarakhand (Devprayag)']]},
-{title:'Set 4',subtitle:'Valleys, Diamonds, Peaks & Islands',color:'from-purple-600 to-indigo-700',questions:[['Famous as the land of Head Hunters, with the picturesque Dzukou Valley. Which state?','Nagaland'],['The Koh-i-Noor diamond was mined from which Indian state?','Andhra Pradesh'],['Which western-coast Union Territory merged with Daman and Diu in 2020?','Dadra & Nagar Haveli'],['Which least populous state is India’s first 100% organic state and home to Kangchenjunga?','Sikkim'],['Which northern state is home to Olympic medalist Neeraj Chopra?','Haryana'],['Which Bay of Bengal UT is home to Cellular Jail and India’s only active volcano?','Andaman & Nicobar Islands']]},
-{title:'Set 5',subtitle:'Mountains, Canals, Coral & Carvings',color:'from-rose-500 to-orange-600',questions:[['This state is the home of His Holiness, the Dalai Lama.','Himachal Pradesh'],['Which state is the starting point of the Indira Gandhi Canal?','Punjab'],['Which is the youngest state of India?','Telangana'],['Which is the smallest Union Territory by area and of coral origin?','Lakshadweep Islands'],['Previously known as the Lushai Hills, which state attained statehood after being a UT?','Mizoram'],['In which state do you find the Unakoti rock carvings?','Tripura']]},
-{title:'Set 6',subtitle:'Frontiers, Heritage, Monsoons & Ghats',color:'from-cyan-600 to-teal-700',questions:[['Which Indian state got demoted to a Union Territory?','Jammu & Kashmir'],['Formerly known as North East Frontier Agency (NEFA), what is this state now called?','Arunachal Pradesh'],['Which state is famous for Bara Imambara?','Uttar Pradesh'],['Which Indian state receives the first monsoon showers?','Kerala'],['Which state has a car-free hill station in the Western Ghats, reachable by toy train?','Maharashtra'],['Which state was carved out of Madhya Pradesh in November 2000 as India’s 26th state?','Chhattisgarh']]}
+{title:"Set 1",subtitle:"Central, West, North, East & South",color:"from-amber-500 to-orange-600",items:[
+["In which Indian state is MHOW (Military Headquarters of War)?","Madhya Pradesh","M.P","Central India","Bhopal",23.47,77.95],
+["Name the only Indian state where you find lions.","Gujarat","Gujarat","Western India","Gandhinagar",22.67,71.57],
+["Where was India's first planned city built?","Chandigarh","Chandigarh (UT)","Northern India","Chandigarh",30.73,76.78],
+["Where is Bodh Gaya, where Gautama Buddha attained enlightenment?","Bihar","Bihar","Eastern India","Patna",25.59,85.14],
+["This state gave birth to M.S. Swaminathan of the Green Revolution.","Tamil Nadu","Tamil Nadu","Southern India","Chennai",11.13,78.66],
+["This state has India's oldest functional refinery.","Assam","Assam","Northeast India","Dispur",26.20,92.94]]},
+{title:"Set 2",subtitle:"Capitals, Caves, Coalfields & Deltas",color:"from-emerald-500 to-teal-600",items:[
+["During British rule, Calcutta was replaced as capital by which place?","Delhi","Delhi (NCT)","Northern India","New Delhi",28.61,77.21],
+["Name the state known for limestone caves and monoliths.","Meghalaya","Meghalaya","Northeast India","Shillong",25.47,91.37],
+["The largest coalfield is located in this state.","Jharkhand","Jharkhand","Eastern India","Ranchi",23.61,85.28],
+["Name India's largest state.","Rajasthan","Rajasthan","Western India","Jaipur",27.02,74.22],
+["In which state is the Sunderbans delta present?","West Bengal","W.B","Eastern India","Kolkata",22.99,87.86],
+["The highest waterfall in India is in which state?","Karnataka","Karnataka","Southern India","Bengaluru",15.32,75.71]]},
+{title:"Set 3",subtitle:"Coasts, Lakes, Passes & Sacred Rivers",color:"from-indigo-600 to-blue-700",items:[
+["Which former French colony is known for its French Quarter and Auroville?","Puducherry","Puducherry (UT)","Southern India","Puducherry",11.94,79.81],
+["Name the state famous for Loktak Lake, Siroi Lily and Sangai deer.","Manipur","Manipur","Northeast India","Imphal",24.66,93.91],
+["Name the smallest state of India.","Goa","Goa","Western India","Panaji",15.30,74.12],
+["Where is Chilika Lake, India's largest coastal lagoon?","Odisha","Odisha","Eastern India","Bhubaneswar",20.95,85.10],
+["Which Union Territory has Pangong Tso and the world's highest motorable road?","Ladakh","Ladakh (UT)","Northern India","Leh",34.15,77.58],
+["At which town do the Alaknanda and Bhagirathi unite to form the Ganga?","Uttarakhand","Uttarakhand","Northern India","Dehradun",30.07,79.02]]},
+{title:"Set 4",subtitle:"Valleys, Diamonds, Peaks & Islands",color:"from-purple-600 to-indigo-700",items:[
+["Famous for the Dzukou Valley, which state is the land of Head Hunters?","Nagaland","Nagaland","Northeast India","Kohima",26.16,94.56],
+["The Koh-i-Noor diamond was mined from which state?","Andhra Pradesh","Andhra Pradesh","Southern India","Amaravati",15.91,79.74],
+["Which former western-coast territory merged with Daman and Diu in 2020?","Dadra & Nagar Haveli","Dadra & Nagar Haveli (UT)","Western India","Silvassa",20.18,73.02],
+["Which least populous state became India's first 100% organic state?","Sikkim","Sikkim","Northeast India","Gangtok",27.53,88.51],
+["Which northern state is the home of Neeraj Chopra?","Haryana","Haryana","Northern India","Chandigarh",29.06,76.09],
+["Which Bay of Bengal UT has Cellular Jail and India's active volcano?","Andaman & Nicobar Islands","A & N Islands (UT)","Bay of Bengal","Port Blair",11.74,92.66]]},
+{title:"Set 5",subtitle:"Mountains, Canals, Coral & Carvings",color:"from-rose-500 to-orange-600",items:[
+["This state is home to His Holiness the Dalai Lama.","Himachal Pradesh","Himachal Pradesh","Northern India","Shimla",31.10,77.17],
+["Which state is the starting point of the Indira Gandhi Canal?","Punjab","Punjab","Northern India","Chandigarh",31.15,75.34],
+["Which is India's youngest state?","Telangana","Telangana","Southern India","Hyderabad",18.11,79.02],
+["Which smallest coral-origin Union Territory is of coral origin?","Lakshadweep","Lakshadweep (UT)","Arabian Sea","Kavaratti",10.57,72.64],
+["Formerly the Lushai Hills, which state became a state after being a UT?","Mizoram","Mizoram","Northeast India","Aizawl",23.16,92.94],
+["In which state are the Unakoti rock carvings found?","Tripura","Tripura","Northeast India","Agartala",23.94,91.99]]},
+{title:"Set 6",subtitle:"Frontiers, Heritage, Monsoons & Ghats",color:"from-cyan-600 to-teal-700",items:[
+["Which Indian state was demoted to a Union Territory?","Jammu & Kashmir","Jammu & Kashmir (UT)","Northern India","Srinagar / Jammu",33.78,76.58],
+["Formerly North East Frontier Agency (NEFA), what is this state now called?","Arunachal Pradesh","Arunachal Pradesh","Northeast India","Itanagar",28.22,94.73],
+["Which state is famous for Bara Imambara?","Uttar Pradesh","Uttar Pradesh","Northern India","Lucknow",26.85,80.95],
+["Which state receives India's first monsoon showers?","Kerala","Kerala","Southern India","Thiruvananthapuram",10.85,76.27],
+["Which state has a car-free hill station in the Western Ghats reachable by toy train?","Maharashtra","Maharashtra","Western India","Mumbai",19.75,75.71],
+["Which state was carved out of Madhya Pradesh in November 2000?","Chhattisgarh","Chhattisgarh","Central India","Raipur",21.28,81.87]]}
 ];
-const $=id=>document.getElementById(id);let setIndex=0,questionIndex=0,phase='idle',paused=false,remaining=15000,lastTime=0,timer=null,soundOn=true,ctx;
-function tone(freq,duration=.06){if(!soundOn)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.04;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.stop(ctx.currentTime+duration)}catch{}}
-function show(which){['home','quiz','summary'].forEach(x=>$(x).classList.toggle('hidden',x!==which));$('allSets').classList.toggle('hidden',which==='home');if(which!=='quiz')clearInterval(timer)}
-function drawSets(){ $('sets').innerHTML=sets.map((s,i)=>`<article class="group bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between overflow-hidden"><div><div class="h-2 bg-gradient-to-r ${s.color}"></div><div class="p-6"><span class="px-3 py-1 rounded-full text-xs font-bold border bg-indigo-50 text-indigo-800">6 Questions</span><span class="float-right text-xs text-slate-400">◷ 15s / Q</span><h2 class="text-2xl font-extrabold mt-4 mb-1">${s.title}</h2><p class="text-sm text-slate-500">${s.subtitle}</p></div></div><div class="px-6 pb-6"><button data-set="${i}" class="start w-full py-3 rounded-xl bg-slate-900 text-white font-bold">Start ${s.title} →</button></div></article>`).join('');document.querySelectorAll('.start').forEach(b=>b.onclick=()=>start(+b.dataset.set))}
-function start(i){setIndex=i;questionIndex=0;show('quiz');loadQuestion()}
-function loadQuestion(){clearInterval(timer);const s=sets[setIndex],q=s.questions[questionIndex];phase='reading';paused=false;remaining=15000;lastTime=performance.now();$('setBadge').textContent=s.title;$('progress').textContent=`Question ${questionIndex+1} of 6`;$('question').textContent=q[0];$('answer').textContent=q[1];$('locked').classList.remove('hidden');$('answerBox').classList.add('hidden');$('phase').textContent='Read & Think';$('phase').className='px-3.5 py-1.5 rounded-full text-xs font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200';$('timerLabel').textContent='Seconds Left';$('timerHint').textContent='Answer reveals at 0s';$('next').textContent=questionIndex===5?'Finish Set →':'Next Question →';$('paused').classList.add('hidden');$('pause').innerHTML='⏸ <span>Pause</span>';$('dots').innerHTML=s.questions.map((_,i)=>`<button title="Jump to Question ${i+1}" aria-label="Jump to Question ${i+1}" data-q="${i}" class="${i<questionIndex?'bg-emerald-500':i===questionIndex?'bg-indigo-900 w-7':'bg-slate-200 hover:bg-slate-300'} h-3 w-3 rounded-full"></button>`).join('');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{questionIndex=+b.dataset.q;loadQuestion()});update();timer=setInterval(tick,60)}
-function reveal(){if(phase!=='reading')return;phase='revealed';remaining=5000;$('phase').textContent='Answer Revealed';$('phase').className='px-3.5 py-1.5 rounded-full text-xs font-bold uppercase bg-emerald-50 text-emerald-800';$('timerLabel').textContent='Auto-Advance';$('timerHint').textContent=questionIndex===5?'Summary screen next':'Moving to next question';$('locked').classList.add('hidden');$('answerBox').classList.remove('hidden');tone(523);setTimeout(()=>tone(659),100);setTimeout(()=>tone(784),200);update()}
-function advance(){if(questionIndex<5){questionIndex++;loadQuestion()}else summary()}
-function tick(){if(paused){lastTime=performance.now();return}const now=performance.now();remaining=Math.max(0,remaining-(now-lastTime));lastTime=now;update();if(remaining===0){if(phase==='reading')reveal();else advance()}}
-function update(){const secs=Math.ceil(remaining/1000),fraction=remaining/(phase==='revealed'?5000:15000);$('seconds').textContent=secs;$('ring').style.strokeDashoffset=169.65*(1-fraction);$('ring').style.stroke=phase==='revealed'?'#10b981':secs<=4?'#ea580c':'#4f46e5';$('seconds').className=`absolute text-xl font-extrabold tabular-nums ${phase==='revealed'?'text-emerald-600':secs<=4?'text-orange-600':'text-slate-900'}`;$('linear').style.width=phase==='revealed'?'0%':`${fraction*100}%`;if(phase==='revealed'){$('nextCountdown').textContent=questionIndex===5?`Summary in ${secs}s`:`Next question in ${secs}s`;$('revealBar').style.width=`${fraction*100}%`}}
-function summary(){clearInterval(timer);show('summary');const s=sets[setIndex];$('summaryBadge').textContent=`${s.title} Completed`;$('summaryList').innerHTML=s.questions.map((q,i)=>`<article class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="flex items-start gap-3"><span class="w-7 h-7 rounded-lg bg-indigo-950 text-white text-xs font-bold flex items-center justify-center shrink-0">${i+1}</span><p class="text-sm sm:text-base font-semibold">${q[0]}</p></div><span class="sm:text-right shrink-0 px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 text-sm font-extrabold">${q[1]}</span></article>`).join('');$('nextSet').textContent=`Play Set ${(setIndex+1)%sets.length+1} →`}
-$('brandHome').onclick=$('allSets').onclick=$('choose').onclick=()=>show('home');$('revealNow').onclick=reveal;$('next').onclick=advance;$('pause').onclick=()=>{paused=!paused;$('paused').classList.toggle('hidden',!paused);$('pause').innerHTML=paused?'▶ <span>Resume</span>':'⏸ <span>Pause</span>';lastTime=performance.now()};$('reset').onclick=loadQuestion;$('replay').onclick=()=>start(setIndex);$('nextSet').onclick=()=>start((setIndex+1)%sets.length);$('sound').onclick=()=>{soundOn=!soundOn;$('soundText').textContent=soundOn?'Sound On':'Muted';$('sound').firstChild.textContent=soundOn?'🔊 ':'🔇 ';if(soundOn)tone(620)};document.addEventListener('keydown',e=>{if($('quiz').classList.contains('hidden'))return;if(e.code==='Space'){e.preventDefault();$('pause').click()}else if(e.code==='ArrowRight'){e.preventDefault();advance()}else if(e.code==='Enter'&&phase==='reading'){e.preventDefault();reveal()}});drawSets();
-</script></body></html>
+
+const $=id=>document.getElementById(id);
+let current=null,phase="IDLE",remaining=60000,paused=false,timer=null,last=0,activeTab="ANSWERS",mapVisible=true,sound=true,ctx;
+
+function soundTone(f,d=.08){if(!sound)return;try{ctx??=new(window.AudioContext||webkitAudioContext);let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function renderSets(){
+  $("setsGrid").innerHTML=sets.map((s,i)=>`<article class="h-full min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden"><div><div class="h-1.5 bg-gradient-to-r ${s.color}"></div><div class="p-3 sm:p-4 lg:p-5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 border-slate-200">6 Questions · 1 Min</span><h2 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-slate-900 mt-1.5">${s.title}</h2><p class="text-xs sm:text-sm text-slate-500 line-clamp-2">${s.subtitle}</p></div></div><div class="px-3 pb-3"><button data-set="${i}" class="start w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Start Set →</button></div></article>`).join("");
+  document.querySelectorAll(".start").forEach(b=>b.onclick=()=>start(+b.dataset.set));
+}
+function showHome(){clearInterval(timer);phase="IDLE";$("homeView").classList.remove("hidden");$("quizView").classList.add("hidden");$("allSets").classList.add("hidden");$("mapToggle").classList.add("hidden")}
+function start(i){
+  current=sets[i];clearInterval(timer);phase="ACTIVE";paused=false;remaining=60000;last=performance.now();activeTab="ANSWERS";mapVisible=true;
+  $("homeView").classList.add("hidden");$("quizView").classList.remove("hidden");$("allSets").classList.remove("hidden");
+  $("setBadge").textContent=current.title;$("quizHeading").textContent="Answer All 6 Questions Before 00:00";
+  $("phasePill").textContent="Round Active";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200";
+  $("controls").classList.remove("hidden");$("mapToggle").classList.add("hidden");$("postBar").classList.add("hidden");
+  $("pauseText").textContent="Pause";renderQuestions(false);updateLayout();updateVisual();
+  timer=setInterval(tick,60);
+}
+function renderQuestions(revealed){
+  $("questionsGrid").innerHTML=current.items.map((q,i)=>{
+    const answer=q[1].length>18?q[2]:q[1];
+    return `<article data-i="${i}" class="question-card h-full min-h-0 bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden ${revealed?"cursor-pointer":""}">
+      <div class="flex gap-2 overflow-hidden"><span class="num w-6 h-6 rounded-lg bg-indigo-950 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${i+1}</span><h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${q[0]}</h3></div>
+      ${revealed?`<div class="reveal mt-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-2.5 py-1.5"><div class="flex justify-between gap-1"><b class="text-xs">✓ ${answer}</b><span class="text-[9px] px-1 bg-black/20 rounded">Pin #${i+1}</span></div><div class="text-[9px] mt-1 text-emerald-100 flex justify-between"><span>Capital: <b>${q[4]}</b></span><span>${q[3]}</span></div></div>`:`<div class="mt-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] text-slate-400 font-bold">🔒 Answer hidden until 00:00</div>`}
+    </article>`;
+  }).join("");
+  if(revealed){
+    document.querySelectorAll(".question-card").forEach(el=>{let i=+el.dataset.i;el.onclick=()=>highlight(i)});
+  }
+}
+function project(lat,lon){return{x:20+(lon-67.5)/(98-67.5)*460,y:510-(lat-6)/(37.5-6)*485}}
+function renderMap(){
+  $("pins").innerHTML="";$("mapLegend").innerHTML="";
+  current.items.forEach((q,i)=>{
+    let p=project(q[5],q[6]),g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.i=i;g.setAttribute("transform",`translate(${p.x},${p.y})`);
+    g.innerHTML=`<circle r="13" fill="#1e1b4b" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${i+1}</text>`;
+    g.onclick=()=>highlight(i);$("pins").appendChild(g);
+    let b=document.createElement("button");b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] min-w-0";b.innerHTML=`<b class="w-4 h-4 rounded bg-indigo-950 text-white flex items-center justify-center">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;b.onclick=()=>highlight(i);$("mapLegend").appendChild(b);
+  });highlight(0);
+}
+function highlight(i){
+  if(phase!=="REVEALED")return;let q=current.items[i];$("mapState").textContent=q[1];$("mapCapital").textContent="Capital: "+q[4];$("mapRegion").textContent=q[3];
+  document.querySelectorAll(".question-card").forEach(el=>el.classList.toggle("ring-2",+el.dataset.i===i));document.querySelectorAll(".question-card").forEach(el=>el.classList.toggle("ring-amber-500",+el.dataset.i===i));
+  document.querySelectorAll("#pins g").forEach(el=>{let c=el.querySelector("circle");c.setAttribute("fill",+el.dataset.i===i?"#d97706":"#1e1b4b")});
+  document.querySelectorAll(".map-pill").forEach(el=>{el.classList.toggle("border-amber-500",+el.dataset.i===i);el.classList.toggle("bg-amber-50",+el.dataset.i===i)});
+}
+function updateLayout(){
+  let desktop=innerWidth>=1024;
+  $("mobileTabs").classList.toggle("hidden",phase!=="REVEALED"||desktop);
+  if(phase==="REVEALED"){
+    if(desktop){
+      if(mapVisible){$("content").className="flex-1 min-h-0 grid grid-cols-12 gap-3 overflow-hidden";$("questionsGrid").className="col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 overflow-hidden";$("mapPanel").className="col-span-5 h-full min-h-0 flex flex-col";$("mapToggle").textContent="Hide Map"}
+      else{$("content").className="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden";$("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5 overflow-hidden";$("mapPanel").className="hidden";$("mapToggle").textContent="Show Map"}
+    }else{
+      $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
+      if(activeTab==="MAP"){$("questionsGrid").classList.add("hidden");$("mapPanel").className="h-full min-h-0 flex flex-col"}
+      else{$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-2 overflow-hidden";$("mapPanel").className="hidden"}
+    }
+  }else{
+    $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden";$("mapPanel").className="hidden";
+  }
+}
+function reveal(){
+  if(phase==="REVEALED")return;clearInterval(timer);phase="REVEALED";remaining=0;
+  soundTone(523);setTimeout(()=>soundTone(659),100);setTimeout(()=>soundTone(784),200);
+  $("phasePill").textContent="Answers & Map Revealed";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200";
+  $("quizHeading").textContent=current.title+" - All 6 Answers & Map Locations";$("timer").textContent="00:00";$("timer").className="mono text-xl sm:text-2xl font-extrabold text-emerald-600";$("timerLabel").textContent="Complete";$("linear").style.width="0%";$("ring").style.strokeDashoffset="213.63";
+  $("controls").classList.add("hidden");$("mapToggle").classList.remove("hidden");$("postBar").classList.remove("hidden");
+  let next=current===sets[sets.length-1]?1:sets.indexOf(current)+2;$("nextSet").textContent="Next Set (Set "+next+")";renderQuestions(true);renderMap();updateLayout();
+}
+function tick(){if(paused){last=performance.now();return}let now=performance.now();remaining=Math.max(0,remaining-(now-last));last=now;updateVisual();if(remaining<=0)reveal()}
+function updateVisual(){if(phase!=="ACTIVE")return;let sec=Math.ceil(remaining/1000),fraction=remaining/60000;$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("linear").style.width=(fraction*100)+"%";$("ring").style.strokeDashoffset=213.63*(1-fraction);$("ring").style.stroke=sec<=10?"#dc2626":sec<=20?"#d97706":"#10b981";$("timer").className="mono text-xl sm:text-2xl font-extrabold "+(sec<=10?"text-red-600":sec<=20?"text-amber-600":"text-slate-900")}
+
+$("brandHome").onclick=$("allSets").onclick=showHome;$("chooseAnother").onclick=showHome;$("revealNow").onclick=reveal;$("reset").onclick=()=>start(sets.indexOf(current));$("replay").onclick=()=>start(sets.indexOf(current));$("nextSet").onclick=()=>start(current===sets[sets.length-1]?0:sets.indexOf(current)+1);
+$("pause").onclick=()=>{if(phase!=="ACTIVE")return;paused=!paused;$("pauseText").textContent=paused?"Resume":"Pause";last=performance.now()};
+$("mapToggle").onclick=()=>{if(phase!=="REVEALED")return;if(innerWidth>=1024)mapVisible=!mapVisible;else activeTab=activeTab==="MAP"?"ANSWERS":"MAP";updateLayout()};
+$("answersTab").onclick=()=>{activeTab="ANSWERS";updateLayout()};$("mapTab").onclick=()=>{activeTab="MAP";updateLayout()};
+$("soundToggle").onclick=()=>{sound=!sound;$("soundText").textContent=sound?"Sound On":"Muted";$("soundToggle").firstChild.textContent=sound?"🔊 ":"🔇 ";if(sound)soundTone(660)};
+addEventListener("resize",updateLayout);
+document.addEventListener("keydown",e=>{
+ if($("quizView").classList.contains("hidden"))return;
+ if(e.code==="Space"&&phase==="ACTIVE"){e.preventDefault();$("pause").click()}
+ else if(e.code==="Enter"&&phase==="ACTIVE"){e.preventDefault();reveal()}
+ else if(e.key.toLower==="r"){if(current)start(sets.indexOf(current))}
+ else if(e.key.toLower()=="m"&&phase==="REVEALED")$("mapToggle").click();
+ else if(e.key==="Escape")showHome();
+});
+renderSets();
+</script>
+</body>
+</html>
