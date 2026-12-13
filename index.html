@@ -1,249 +1,1796 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>State it right - States &amp; UTs Timed Challenge</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State it right — States &amp; UTs Timed Challenge</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root{color-scheme:light}
-    html,body{height:100%;height:100dvh;overflow:hidden;margin:0}
-    body{font-family:"Plus Jakarta Sans",sans-serif;background:#f8fafc;background-image:radial-gradient(at 0 0,rgba(255,153,51,.09),transparent 50%),radial-gradient(at 100% 0,rgba(19,136,8,.08),transparent 50%),radial-gradient(at 50% 100%,rgba(30,58,138,.06),transparent 50%)}
-    .mono{font-family:"JetBrains Mono",monospace}
-    .reveal{animation:reveal .45s cubic-bezier(.16,1,.3,1)}
-    @keyframes reveal{from{opacity:0;transform:perspective(600px) rotateX(-16deg) translateY(6px)}to{opacity:1;transform:none}}
-    .ring{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s linear,stroke .3s ease}
+    :root {
+      color-scheme: light;
+    }
+
+    html,
+    body {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 153, 51, 0.09) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(19, 136, 8, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(30, 58, 138, 0.06) 0px, transparent 50%);
+    }
+
+    .font-mono-timer {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .fluid-q-text {
+      font-size: clamp(0.74rem, 1.05vw + 0.35vh, 0.96rem);
+      line-height: 1.32;
+    }
+
+    .fluid-q-revealed {
+      font-size: clamp(0.68rem, 0.85vw + 0.25vh, 0.85rem);
+      line-height: 1.25;
+    }
+
+    @keyframes revealFlip {
+      0% {
+        opacity: 0;
+        transform: perspective(600px) rotateX(-16deg) translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(600px) rotateX(0deg) translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.9;
+      }
+      70% {
+        transform: scale(1.85);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.85);
+        opacity: 0;
+      }
+    }
+
+    .animate-reveal {
+      animation: revealFlip 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    .timer-ring-circle {
+      transition: stroke-dashoffset 0.2s linear, stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .map-pin-group {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .map-pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased flex flex-col h-dvh overflow-hidden">
-  <header class="w-full shrink-0 bg-white/90 backdrop-blur border-b border-slate-200 z-30">
-    <div class="h-1 flex"><div class="flex-1 bg-[#FF9933]"></div><div class="flex-1 bg-white"></div><div class="flex-1 bg-[#138808]"></div></div>
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2">
-      <button id="brandHome" class="flex items-center gap-2 text-left">
-        <span class="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-lg">📍</span>
-        <span><b class="block text-sm sm:text-base text-slate-900">State it right</b><small class="hidden sm:block text-slate-500">States &amp; Union Territories · 1-Minute Set Challenge</small></span>
+<body class="text-slate-800 antialiased flex flex-col h-dvh w-screen overflow-hidden select-none selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation / Header -->
+  <header class="w-full shrink-0 bg-white/90 backdrop-blur-md border-b border-slate-200/80 z-30">
+    <!-- Indian Tricolor Accent Bar -->
+    <div class="h-1 w-full flex">
+      <div class="flex-1 bg-[#FF9933]"></div>
+      <div class="flex-1 bg-white"></div>
+      <div class="flex-1 bg-[#138808]"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+      <button
+        id="brandHomeBtn"
+        type="button"
+        class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0"
+        title="Return to Set Selection (Esc)"
+      >
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-50 border border-red-200/90 flex items-center justify-center shadow-2xs group-hover:bg-red-100 transition shrink-0">
+          <span class="text-lg sm:text-xl leading-none" role="img" aria-label="Red location pin">📍</span>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-tight truncate">
+            State it right
+          </h1>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block truncate">
+            States &amp; Union Territories &bull; 1-Minute Set Challenge
+          </p>
+        </div>
       </button>
-      <div class="flex gap-2">
-        <button id="mapToggle" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Hide Map</button>
-        <button id="soundToggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">🔊 <span class="hidden md:inline" id="soundText">Sound On</span></button>
-        <button id="allSets" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">☰ All Sets</button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Map Toggle Button (Visible when answers are revealed) -->
+        <button
+          id="toggleMapBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition border border-emerald-200"
+          title="Shortcut: M"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <span id="toggleMapLabel">Hide Map</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition border border-slate-200/70"
+          aria-label="Toggle sound effects"
+        >
+          <span id="soundIcon"></span>
+          <span id="soundLabel" class="hidden md:inline">Sound On</span>
+        </button>
+
+        <!-- All Sets Button -->
+        <button
+          id="headerHomeBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition border border-indigo-200/70"
+          title="Shortcut: Esc"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>All Sets</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 min-h-0 w-full overflow-hidden px-3 sm:px-5 py-2 sm:py-3">
-    <div class="w-full max-w-7xl mx-auto h-full min-h-0">
-      <section id="homeView" class="h-full flex flex-col gap-2 sm:gap-3">
-        <div class="text-center shrink-0">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">
-            <span>📍 State it Right</span><span class="text-red-300">•</span><span class="text-[10px] uppercase">1-Minute Challenge</span>
+  <!-- Main Viewport-Fitted Container (Zero Scroll) -->
+  <main class="flex-1 min-h-0 w-full overflow-hidden flex flex-col px-3 sm:px-5 py-2 sm:py-3">
+    <div class="w-full max-w-7xl mx-auto h-full min-h-0 flex flex-col">
+
+      <!-- VIEW 1: SET SELECTION SCREEN (FITS 100dvh) -->
+      <section id="homeView" class="h-full min-h-0 flex flex-col justify-between gap-2 sm:gap-3 animate-fade-in">
+        <div class="text-center max-w-2xl mx-auto shrink-0 pt-0.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-red-50 text-red-700 border border-red-200 mb-1 shadow-2xs">
+            <span class="text-sm sm:text-base leading-none" role="img" aria-label="Red location pin">📍</span>
+            <span>State it right</span>
+            <span class="text-red-300">&bull;</span>
+            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-red-600">1-Minute Challenge</span>
           </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Choose a Question Set</h1>
-          <p class="hidden sm:block text-xs text-slate-600 mt-0.5">Choose a set. Review all <b>6 questions</b> for <b>1:00</b>, then unlock every answer and the India map.</p>
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Choose a Question Set
+          </h2>
+          <p class="text-slate-600 text-xs sm:text-sm leading-snug mt-0.5 hidden sm:block">
+            Select any set below. All <strong class="text-slate-900">6 questions</strong> appear together with a
+            <strong class="text-slate-900">1:00</strong> timer—unlocking all 6 answers and an
+            <strong class="text-emerald-700">interactive map of India</strong> at 00:00.
+          </p>
         </div>
-        <div id="setsGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 grid-rows-3 lg:grid-rows-2 gap-2.5 sm:gap-4"></div>
+
+        <!-- 6 Sets Grid -->
+        <div id="setsGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 grid-rows-3 lg:grid-rows-2 gap-2.5 sm:gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
       </section>
 
-      <section id="quizView" class="hidden h-full min-h-0 flex flex-col gap-2">
-        <div class="shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="h-1.5 bg-slate-100"><div id="linear" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600" style="width:100%"></div></div>
-          <div class="px-3 py-2 flex items-center justify-between gap-2">
+      <!-- VIEW 2: ACTIVE 1-MINUTE SET ROUND & REVEAL + MAP (100dvh) -->
+      <section id="quizView" class="hidden h-full min-h-0 flex flex-col gap-2 sm:gap-2.5 animate-fade-in">
+        <!-- Compact Master Timer & Controls Banner -->
+        <div class="shrink-0 bg-white rounded-2xl shadow-md shadow-slate-200/50 border border-slate-200/80 overflow-hidden">
+          <!-- Top Linear Progress Bar -->
+          <div class="w-full h-1.5 bg-slate-100 overflow-hidden">
+            <div
+              id="linearTimerBar"
+              class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 transition-all duration-200 ease-linear"
+              style="width: 100%;"
+            ></div>
+          </div>
+
+          <div class="px-3 sm:px-5 py-2 sm:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+            <!-- Left: Set Info & Status -->
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2"><span id="setBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-950 text-white text-xs font-bold">Set 1</span><span id="phasePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">Round Active</span></div>
-              <h2 id="quizHeading" class="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">Answer All 6 Questions Before 00:00</h2>
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span id="activeSetBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-950 text-white text-xs font-bold tracking-wide">
+                  Set 1
+                </span>
+                <span id="phasePill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span id="phaseDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span id="phaseLabel">Round Active</span>
+                </span>
+                <span id="pausedBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                  Paused
+                </span>
+              </div>
+              <h2 id="activeSetHeading" class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 tracking-tight truncate mt-0.5">
+                Answer All 6 Questions Before 00:00
+              </h2>
             </div>
-            <div class="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 shrink-0">
-              <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#e2e8f0" stroke-width="7" fill="none"/><circle id="ring" class="ring" cx="40" cy="40" r="34" stroke="#10b981" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="213.63" stroke-dashoffset="0"/></svg>
-              <div><div class="text-[9px] font-bold uppercase text-slate-400" id="timerLabel">Time Left</div><div id="timer" class="mono text-xl sm:text-2xl font-extrabold">01:00</div></div>
+
+            <!-- Center: Compact Circular 01:00 Countdown -->
+            <div class="flex items-center gap-2.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 shrink-0">
+              <div class="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center">
+                <svg class="w-full h-full" viewBox="0 0 80 80">
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    stroke="#e2e8f0"
+                    stroke-width="7"
+                    fill="none"
+                  />
+                  <circle
+                    id="timerRingCircle"
+                    class="timer-ring-circle"
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    stroke="#10b981"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                    fill="none"
+                    stroke-dasharray="213.63"
+                    stroke-dashoffset="0"
+                  />
+                </svg>
+                <span id="timerIconCenter" class="absolute text-slate-700">
+                  <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div class="text-left leading-none">
+                <div id="timerSubLabel" class="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  Time Left
+                </div>
+                <div id="timerDigitalText" class="font-mono-timer text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight my-0.5">
+                  01:00
+                </div>
+                <div id="timerHintText" class="text-[10px] font-medium text-slate-500">
+                  Reveals at 00:00
+                </div>
+              </div>
             </div>
-            <div id="controls" class="flex gap-1.5 shrink-0">
-              <button id="pause" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">⏸ <span id="pauseText">Pause</span></button>
-              <button id="reset" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">↻ <span class="hidden sm:inline">Reset</span></button>
-              <button id="revealNow" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-950 text-white">Reveal Now</button>
+
+            <!-- Right: Host / Player Controls -->
+            <div id="activeControlsGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                id="pauseResumeBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-2xs transition"
+                title="Shortcut: Spacebar"
+              >
+                <span id="pauseResumeIcon"></span>
+                <span id="pauseResumeText">Pause</span>
+              </button>
+
+              <button
+                id="resetTimerBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 shadow-2xs transition"
+                title="Shortcut: R"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline">Reset</span>
+              </button>
+
+              <button
+                id="revealAllNowBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-indigo-950 hover:bg-indigo-900 text-white shadow-xs transition"
+                title="Shortcut: Enter"
+              >
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span>Reveal Now</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <div id="mobileTabs" class="hidden shrink-0 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200">
-          <button id="answersTab" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-950">Answers</button>
-          <button id="mapTab" class="py-1.5 rounded-lg text-xs font-bold text-slate-600">India Map</button>
+        <!-- Mobile / Tablet View Switcher Tabs on Reveal (Answers vs India Map) -->
+        <div id="mobileRevealTabs" class="hidden lg:hidden shrink-0 grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+          <button
+            id="mobileTabAnswersBtn"
+            type="button"
+            class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-indigo-950 shadow-2xs transition"
+          >
+            Answers
+          </button>
+          <button
+            id="mobileTabMapBtn"
+            type="button"
+            class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+          >
+            India Map
+          </button>
         </div>
 
-        <div id="content" class="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden">
-          <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden"></div>
-          <aside id="mapPanel" class="hidden h-full min-h-0 flex-col bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div class="shrink-0 px-3 py-2 bg-slate-900 text-white flex justify-between gap-2">
-              <div><b id="mapState" class="text-sm">Madhya Pradesh</b><div id="mapCapital" class="text-[10px] text-slate-300">Capital: Bhopal</div></div>
-              <span id="mapRegion" class="text-[10px] px-2 py-1 rounded bg-white/10 text-amber-200 h-fit">Central India</span>
+        <!-- Main Content Area (Fills Exact Remaining Height with Zero Overflow) -->
+        <div id="quizContentLayout" class="flex-1 min-h-0 grid grid-cols-1 gap-2.5 overflow-hidden">
+          <!-- 6-Question Cards Grid -->
+          <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 sm:gap-2.5 overflow-hidden">
+            <!-- Populated dynamically with all 6 questions of the active set -->
+          </div>
+
+          <!-- Interactive Geographical Map of India Panel (Revealed at 00:00) -->
+          <aside
+            id="indiaMapPanel"
+            class="hidden h-full min-h-0 flex flex-col justify-between animate-fade-in bg-white rounded-2xl border border-slate-200/90 shadow-md shadow-slate-200/40 overflow-hidden"
+          >
+            <!-- Map Header + Active Pin Banner Combined for Compact Fit -->
+            <div class="shrink-0 px-3.5 py-2 bg-gradient-to-r from-indigo-950 to-slate-900 text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="mapInfoNumber" class="w-6 h-6 rounded-md bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+                  #1
+                </span>
+                <div class="truncate">
+                  <div class="flex items-center gap-1.5">
+                    <span id="mapInfoState" class="text-xs sm:text-sm font-extrabold text-white truncate">Madhya Pradesh</span>
+                    <span id="mapInfoRegion" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/15 text-amber-200 shrink-0">
+                      Central India
+                    </span>
+                  </div>
+                  <p id="mapInfoCapital" class="text-[10px] text-slate-300 truncate">
+                    Capital: Bhopal
+                  </p>
+                </div>
+              </div>
+              <span id="mapSetTag" class="px-2 py-0.5 rounded bg-white/15 text-emerald-300 text-[11px] font-bold shrink-0">
+                India Map
+              </span>
             </div>
-            <div class="flex-1 min-h-0 flex items-center justify-center p-2 bg-sky-50/50">
-              <svg id="indiaMap" viewBox="0 0 500 540" class="h-full max-w-full" role="img" aria-label="Map of India including complete Jammu & Kashmir and Ladakh">
-                <!-- Complete India Mainland including full Jammu & Kashmir (PoK, Gilgit-Baltistan) and Ladakh (Aksai Chin) -->
-                <path d="M124 24 L144 14 L168 18 L188 30 L212 36 L232 48 L226 68 L212 84 L198 102 L195 120 L218 136 L245 154 L276 172 L310 180 L330 180 L338 166 L346 164 L352 182 L370 184 L394 174 L420 154 L448 140 L472 154 L476 174 L458 194 L446 216 L436 246 L426 264 L416 254 L410 230 L400 226 L396 210 L370 212 L354 210 L344 222 L336 244 L330 262 L316 266 L304 286 L286 306 L256 326 L230 346 L210 366 L200 392 L196 420 L186 444 L168 472 L156 478 L144 460 L132 432 L120 396 L110 356 L104 316 L100 284 L86 280 L68 292 L48 284 L38 268 L54 256 L42 244 L58 232 L80 224 L70 202 L86 180 L108 160 L120 138 L126 116 L118 96 L106 82 L100 66 L108 50 L114 34 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
-                <!-- Lakshadweep Islands -->
-                <g fill="#cbd5e1" stroke="#64748b" stroke-width="1.2">
-                  <circle cx="92" cy="432" r="3.5"/>
-                  <circle cx="96" cy="446" r="4"/>
-                  <circle cx="94" cy="462" r="3"/>
+
+            <!-- Clean, Flat Colorful State-by-State Vector Map of India (No 3D Shade Borders) -->
+            <div class="flex-1 min-h-0 p-1.5 bg-gradient-to-b from-[#d8ebf2] via-[#cbe3ec] to-[#bddae6] flex items-center justify-center overflow-hidden">
+              <svg
+                id="indiaMapSvg"
+                viewBox="0 0 380 420"
+                preserveAspectRatio="xMidYMid meet"
+                class="w-full h-full max-h-full max-w-full rounded-xl select-none"
+                role="img"
+                aria-label="Flat colorful map of India including complete Jammu and Kashmir (PoK, Gilgit-Baltistan) and Ladakh (Aksai Chin)"
+              >
+                <defs>
+                  <filter id="pinShadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.4" />
+                  </filter>
+                </defs>
+
+                <!-- Clean Flat Colorful State Polygons (Crisp thin white/light borders, zero 3D extruded walls) -->
+                <g stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round">
+                  <!-- Jammu & Kashmir + Ladakh (Vibrant Coral-Red Crown with PoK, Gilgit-Baltistan & Aksai Chin) -->
+                  <path
+                    d="M74 52 L84 38 L102 30 L122 33 L140 42 L158 46 L170 56 L160 72 L146 84 L130 88 L112 85 L98 77 L92 66 L78 58 Z"
+                    fill="#ef5343"
+                  />
+
+                  <!-- Himachal Pradesh (Warm Tangerine Orange) -->
+                  <path
+                    d="M112 85 L130 88 L138 100 L130 113 L114 110 L108 96 Z"
+                    fill="#f68b2c"
+                  />
+
+                  <!-- Uttarakhand (Golden Mustard Yellow) -->
+                  <path
+                    d="M130 113 L138 100 L152 104 L160 116 L148 126 L134 122 Z"
+                    fill="#f7c839"
+                  />
+
+                  <!-- Punjab (Soft Apricot Orange) -->
+                  <path
+                    d="M94 98 L108 96 L114 110 L110 122 L92 120 L88 108 Z"
+                    fill="#f89c3e"
+                  />
+
+                  <!-- Haryana & Delhi (Bright Lime-Chartreuse Green) -->
+                  <path
+                    d="M92 120 L110 122 L118 124 L122 144 L108 150 L94 140 Z"
+                    fill="#9fd13b"
+                  />
+
+                  <!-- Rajasthan (Vibrant Sunset Orange) -->
+                  <path
+                    d="M58 160 L72 138 L94 122 L94 140 L108 150 L120 164 L114 186 L90 194 L68 178 Z"
+                    fill="#f47d20"
+                  />
+
+                  <!-- Uttar Pradesh (Warm Sun Yellow) -->
+                  <path
+                    d="M118 124 L134 122 L148 126 L160 116 L184 132 L204 146 L200 168 L178 178 L152 174 L138 164 L120 164 L122 144 Z"
+                    fill="#facb34"
+                  />
+
+                  <!-- Bihar (Fresh Leaf Green) -->
+                  <path
+                    d="M204 146 L226 144 L248 146 L244 172 L210 176 L200 168 Z"
+                    fill="#7cc242"
+                  />
+
+                  <!-- Jharkhand (Emerald-Teal Green) -->
+                  <path
+                    d="M210 176 L244 172 L240 202 L212 208 L200 192 Z"
+                    fill="#2bb585"
+                  />
+
+                  <!-- West Bengal & Sikkim (Vibrant Sea-Teal) -->
+                  <path
+                    d="M254 140 L262 142 L264 156 L260 176 L256 192 L262 210 L252 226 L238 224 L240 202 L244 172 L248 146 Z"
+                    fill="#12b398"
+                  />
+
+                  <!-- Gujarat & Dadra & Nagar Haveli (Bright Coral-Pink) -->
+                  <path
+                    d="M38 196 L54 186 L74 177 L90 194 L88 220 L76 244 L62 234 L42 236 L20 222 L44 208 Z"
+                    fill="#f25c8a"
+                  />
+
+                  <!-- Madhya Pradesh (Rich Amber Orange) -->
+                  <path
+                    d="M90 194 L114 186 L120 164 L138 164 L152 174 L178 178 L186 202 L164 224 L120 228 L88 220 Z"
+                    fill="#f58623"
+                  />
+
+                  <!-- Chhattisgarh (Vibrant Meadow Green) -->
+                  <path
+                    d="M178 178 L200 192 L212 208 L196 234 L182 264 L168 254 L164 224 L186 202 Z"
+                    fill="#67bd45"
+                  />
+
+                  <!-- Odisha (Rich Cerulean Blue) -->
+                  <path
+                    d="M212 208 L240 202 L238 224 L218 244 L196 262 L182 264 L196 234 Z"
+                    fill="#1982c4"
+                  />
+
+                  <!-- Maharashtra (Bold Vermilion Red-Orange) -->
+                  <path
+                    d="M76 244 L88 220 L120 228 L164 224 L168 254 L138 270 L112 282 L90 312 L82 290 L74 248 Z"
+                    fill="#f04e37"
+                  />
+
+                  <!-- Goa (Bright Green Accent) -->
+                  <path
+                    d="M83 312 L90 312 L91 323 L84 322 Z"
+                    fill="#67bd45"
+                  />
+
+                  <!-- Telangana (Soft Royal Lavender-Purple) -->
+                  <path
+                    d="M138 270 L168 254 L182 264 L172 282 L156 300 L134 294 Z"
+                    fill="#9575cd"
+                  />
+
+                  <!-- Andhra Pradesh (Vibrant Magenta-Rose) -->
+                  <path
+                    d="M172 282 L196 262 L174 286 L154 306 L146 332 L142 358 L128 354 L126 324 L134 294 L156 300 Z"
+                    fill="#e8437a"
+                  />
+
+                  <!-- Karnataka (Warm Tangerine-Orange) -->
+                  <path
+                    d="M90 312 L112 282 L138 270 L134 294 L126 324 L128 354 L108 366 L94 352 L90 323 Z"
+                    fill="#f47d20"
+                  />
+
+                  <!-- Kerala (Fresh Lime Green) -->
+                  <path
+                    d="M94 352 L106 364 L114 412 L102 386 Z"
+                    fill="#7cc242"
+                  />
+
+                  <!-- Tamil Nadu & Puducherry (Bright Sunset Orange) -->
+                  <path
+                    d="M108 366 L128 354 L142 358 L134 382 L120 408 L114 412 L106 364 Z"
+                    fill="#f58623"
+                  />
+
+                  <!-- Northeast India: Arunachal Pradesh (Bright Sky Cyan) -->
+                  <path
+                    d="M288 154 L310 144 L334 126 L356 118 L374 132 L372 150 L356 156 L330 150 L298 160 Z"
+                    fill="#22b8cf"
+                  />
+
+                  <!-- Northeast India: Assam & Meghalaya (Vibrant Ocean Blue) -->
+                  <path
+                    d="M266 156 L288 154 L298 160 L330 150 L346 164 L330 178 L300 176 L282 178 L268 176 Z"
+                    fill="#339af0"
+                  />
+
+                  <!-- Northeast India: Nagaland, Manipur, Mizoram & Tripura (Deep Turquoise-Teal) -->
+                  <path
+                    d="M346 164 L356 168 L346 192 L338 216 L328 226 L320 216 L316 196 L304 192 L300 176 L330 178 Z"
+                    fill="#1098ad"
+                  />
+
+                  <!-- Lakshadweep Islands -->
+                  <g fill="#12b398">
+                    <circle cx="49" cy="384" r="2.8" />
+                    <circle cx="54" cy="393" r="3.2" />
+                    <circle cx="51" cy="403" r="2.6" />
+                  </g>
+
+                  <!-- Andaman & Nicobar Islands -->
+                  <g fill="#12b398">
+                    <path d="M329 334 L334 332 L336 350 L331 364 L327 360 Z" />
+                    <path d="M329 370 L334 369 L335 380 L330 382 Z" />
+                    <path d="M334 398 L339 396 L342 412 L337 416 Z" />
+                  </g>
                 </g>
-                <!-- Andaman & Nicobar Islands -->
-                <g fill="#cbd5e1" stroke="#64748b" stroke-width="1.5">
-                  <path d="M406 378 L412 376 L414 396 L409 412 L404 408 Z"/>
-                  <path d="M406 420 L412 419 L413 432 L407 434 Z"/>
-                  <path d="M412 454 L418 452 L422 470 L416 474 Z"/>
-                </g>
-                <g id="pins"></g>
+
+                <!-- Dynamic Numbered Pins Layer (#1 - #6) -->
+                <g id="mapPinsLayer"></g>
               </svg>
             </div>
-            <div id="mapLegend" class="shrink-0 p-2 border-t border-slate-200 grid grid-cols-3 gap-1.5"></div>
+
+            <!-- Compact Quick Legend / Pill Switcher for All 6 Locations -->
+            <div id="mapLegendPills" class="shrink-0 p-2 bg-white border-t border-slate-200/80 grid grid-cols-3 gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
           </aside>
         </div>
 
-        <div id="postBar" class="hidden shrink-0 bg-white rounded-2xl px-3 py-2 border border-emerald-200 flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase text-emerald-700">✓ All 6 Answers &amp; Map Locations Unlocked</span>
-          <div class="flex gap-2"><button id="replay" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100">Replay Set</button><button id="nextSet" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Next Set</button><button id="chooseAnother" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 text-white">All Sets</button></div>
+        <!-- Compact Post-Reveal Navigation Bar -->
+        <div
+          id="postRevealActionsBar"
+          class="hidden shrink-0 animate-fade-in bg-white rounded-2xl px-3.5 sm:px-5 py-2 border border-emerald-200 shadow-sm flex flex-wrap items-center justify-between gap-2"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-emerald-700 truncate">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>All 6 Answers &amp; Map Locations Unlocked</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              id="playAgainSetBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Replay Set</span>
+            </button>
+
+            <button
+              id="goNextSetBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition"
+            >
+              <span id="goNextSetBtnText">Next Set (Set 2)</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+
+            <button
+              id="chooseAnotherSetBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 hover:bg-indigo-900 text-white shadow-2xs transition"
+            >
+              <span>All Sets</span>
+            </button>
+          </div>
         </div>
       </section>
+
     </div>
   </main>
 
-<script>
-const sets=[
-{title:"Set 1",subtitle:"Central, West, North, East & South",color:"from-amber-500 to-orange-600",items:[
-["In which Indian state is MHOW (Military Headquarters of War)?","Madhya Pradesh","M.P","Central India","Bhopal",23.47,77.95],
-["Name the only Indian state where you find lions.","Gujarat","Gujarat","Western India","Gandhinagar",22.67,71.57],
-["Where was India's first planned city built?","Chandigarh","Chandigarh (UT)","Northern India","Chandigarh",30.73,76.78],
-["Where is Bodh Gaya, where Gautama Buddha attained enlightenment?","Bihar","Bihar","Eastern India","Patna",25.59,85.14],
-["This state gave birth to M.S. Swaminathan, Father of the Green Revolution.","Tamil Nadu","Tamil Nadu","Southern India","Chennai",11.13,78.66],
-["This state has India's oldest functional refinery.","Assam","Assam","Northeast India","Dispur",26.20,92.94]]},
-{title:"Set 2",subtitle:"Capitals, Caves, Coalfields & Deltas",color:"from-emerald-500 to-teal-600",items:[
-["During British rule, Calcutta was replaced as capital by which place?","Delhi","Delhi (NCT)","Northern India","New Delhi",28.61,77.21],
-["Name the state known for limestone caves and monoliths.","Meghalaya","Meghalaya","Northeast India","Shillong",25.47,91.37],
-["The largest coalfield is located in this state.","Jharkhand","Jharkhand","Eastern India","Ranchi",23.61,85.28],
-["Name India's largest state.","Rajasthan","Rajasthan","Western India","Jaipur",27.02,74.22],
-["In which state is the Sunderbans delta present?","West Bengal","W.B","Eastern India","Kolkata",22.99,87.86],
-["The highest waterfall in India is in which state?","Karnataka","Karnataka","Southern India","Bengaluru",15.32,75.71]]},
-{title:"Set 3",subtitle:"Coasts, Lakes, Passes & Sacred Rivers",color:"from-indigo-600 to-blue-700",items:[
-["Which former French colony is known for its French Quarter and Auroville?","Puducherry","Puducherry (UT)","Southern India","Puducherry",11.94,79.81],
-["Name the state famous for Loktak Lake, Siroi Lily and Sangai deer.","Manipur","Manipur","Northeast India","Imphal",24.66,93.91],
-["Name the smallest state of India.","Goa","Goa","Western India","Panaji",15.30,74.12],
-["Where is Chilika Lake, India's largest coastal lagoon?","Odisha","Odisha","Eastern India","Bhubaneswar",20.95,85.10],
-["Which Union Territory has Pangong Tso and the world's highest motorable road?","Ladakh","Ladakh (UT)","Northern India","Leh",34.15,77.58],
-["At which state do the Alaknanda and Bhagirathi unite to form the Ganga?","Uttarakhand","Uttarakhand","Northern India","Dehradun",30.07,79.02]]},
-{title:"Set 4",subtitle:"Valleys, Diamonds, Peaks & Islands",color:"from-purple-600 to-indigo-700",items:[
-["Famous for the Dzukou Valley, which state is the land of Head Hunters?","Nagaland","Nagaland","Northeast India","Kohima",26.16,94.56],
-["The Koh-i-Noor diamond was mined from which state?","Andhra Pradesh","Andhra Pradesh","Southern India","Amaravati",15.91,79.74],
-["Which former western-coast territory merged with Daman and Diu in 2020?","Dadra & Nagar Haveli","Dadra & Nagar Haveli (UT)","Western India","Silvassa",20.18,73.02],
-["Which least populous state became India's first 100% organic state?","Sikkim","Sikkim","Northeast India","Gangtok",27.53,88.51],
-["Which northern state is the home of Neeraj Chopra?","Haryana","Haryana","Northern India","Chandigarh",29.06,76.09],
-["Which Bay of Bengal UT has Cellular Jail and India's active volcano?","Andaman & Nicobar Islands","A & N Islands (UT)","Bay of Bengal","Port Blair",11.74,92.66]]},
-{title:"Set 5",subtitle:"Mountains, Canals, Coral & Carvings",color:"from-rose-500 to-orange-600",items:[
-["This state is home to His Holiness the Dalai Lama.","Himachal Pradesh","Himachal Pradesh","Northern India","Shimla",31.10,77.17],
-["Which state is the starting point of the Indira Gandhi Canal?","Punjab","Punjab","Northern India","Chandigarh",31.15,75.34],
-["Which is India's youngest state?","Telangana","Telangana","Southern India","Hyderabad",18.11,79.02],
-["Which smallest coral-origin Union Territory is of coral origin?","Lakshadweep","Lakshadweep (UT)","Arabian Sea","Kavaratti",10.57,72.64],
-["Formerly the Lushai Hills, which state became a state after being a UT?","Mizoram","Mizoram","Northeast India","Aizawl",23.16,92.94],
-["In which state are the Unakoti rock carvings found?","Tripura","Tripura","Northeast India","Agartala",23.94,91.99]]},
-{title:"Set 6",subtitle:"Frontiers, Heritage, Monsoons & Ghats",color:"from-cyan-600 to-teal-700",items:[
-["Which Indian state was demoted to a Union Territory?","Jammu & Kashmir","Jammu & Kashmir (UT)","Northern India","Srinagar / Jammu",33.78,76.58],
-["Formerly North East Frontier Agency (NEFA), what is this state now called?","Arunachal Pradesh","Arunachal Pradesh","Northeast India","Itanagar",28.22,94.73],
-["Which state is famous for Bara Imambara?","Uttar Pradesh","Uttar Pradesh","Northern India","Lucknow",26.85,80.95],
-["Which state receives India's first monsoon showers?","Kerala","Kerala","Southern India","Thiruvananthapuram",10.85,76.27],
-["Which state has a car-free hill station in the Western Ghats reachable by toy train?","Maharashtra","Maharashtra","Western India","Mumbai",19.75,75.71],
-["Which state was carved out of Madhya Pradesh in November 2000?","Chhattisgarh","Chhattisgarh","Central India","Raipur",21.28,81.87]]}
-];
+  <!-- APPLICATION LOGIC -->
+  <script>
+    const QUIZ_SETS = [
+      {
+        id: 1,
+        title: "Set 1",
+        subtitle: "Central, West, North, East & South",
+        accentColor: "from-amber-500 to-orange-600",
+        badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
+        questions: [
+          {
+            q: "In which Indian state is MHOW (Military Headquarters of War)?",
+            a: "Madhya Pradesh",
+            short: "M.P",
+            region: "Central India",
+            capital: "Bhopal",
+            x: 145,
+            y: 215
+          },
+          {
+            q: "Name the only Indian state where you find lions.",
+            a: "Gujarat",
+            short: "Gujarat",
+            region: "Western India",
+            capital: "Gandhinagar",
+            x: 64,
+            y: 222
+          },
+          {
+            q: "Where was India's first planned city built?",
+            a: "Chandigarh",
+            short: "Chandigarh (UT)",
+            region: "Northern India",
+            capital: "Chandigarh",
+            x: 127,
+            y: 118
+          },
+          {
+            q: "Where is Bodh Gaya, where Gautama Buddha attained enlightenment?",
+            a: "Bihar",
+            short: "Bihar",
+            region: "Eastern India",
+            capital: "Patna",
+            x: 234,
+            y: 185
+          },
+          {
+            q: "This state gave birth to M.S. Swaminathan, Father of the Green Revolution.",
+            a: "Tamil Nadu",
+            short: "Tamil Nadu",
+            region: "Southern India",
+            capital: "Chennai",
+            x: 138,
+            y: 356
+          },
+          {
+            q: "This state has India's oldest functional refinery.",
+            a: "Assam",
+            short: "Assam",
+            region: "Northeast India",
+            capital: "Dispur",
+            x: 325,
+            y: 176
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Set 2",
+        subtitle: "Capitals, Caves, Coalfields & Deltas",
+        accentColor: "from-emerald-500 to-teal-600",
+        badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        questions: [
+          {
+            q: "During British rule, Calcutta was replaced as capital by which place?",
+            a: "Delhi",
+            short: "Delhi (NCT)",
+            region: "Northern India",
+            capital: "New Delhi",
+            x: 130,
+            y: 144
+          },
+          {
+            q: "Name the state known for limestone caves and monoliths.",
+            a: "Meghalaya",
+            short: "Meghalaya",
+            region: "Northeast India",
+            capital: "Shillong",
+            x: 306,
+            y: 192
+          },
+          {
+            q: "The largest coalfield is located in this state.",
+            a: "Jharkhand",
+            short: "Jharkhand",
+            region: "Eastern India",
+            capital: "Ranchi",
+            x: 226,
+            y: 212
+          },
+          {
+            q: "Name India's largest state.",
+            a: "Rajasthan",
+            short: "Rajasthan",
+            region: "Western India",
+            capital: "Jaipur",
+            x: 96,
+            y: 168
+          },
+          {
+            q: "In which state is the Sunderbans delta present?",
+            a: "West Bengal",
+            short: "W.B",
+            region: "Eastern India",
+            capital: "Kolkata",
+            x: 256,
+            y: 220
+          },
+          {
+            q: "The highest waterfall in India is in which state?",
+            a: "Karnataka",
+            short: "Karnataka",
+            region: "Southern India",
+            capital: "Bengaluru",
+            x: 112,
+            y: 312
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Set 3",
+        subtitle: "Coasts, Lakes, Passes & Sacred Rivers",
+        accentColor: "from-indigo-600 to-blue-700",
+        badgeBg: "bg-indigo-50 text-indigo-800 border-indigo-200",
+        questions: [
+          {
+            q: "Which former French colony is known for its French Quarter and Auroville?",
+            a: "Puducherry",
+            short: "Puducherry (UT)",
+            region: "Southern India",
+            capital: "Puducherry",
+            x: 148,
+            y: 348
+          },
+          {
+            q: "Name the state famous for Loktak Lake, Siroi Lily and Sangai deer.",
+            a: "Manipur",
+            short: "Manipur",
+            region: "Northeast India",
+            capital: "Imphal",
+            x: 340,
+            y: 202
+          },
+          {
+            q: "Name the smallest state of India.",
+            a: "Goa",
+            short: "Goa",
+            region: "Western India",
+            capital: "Panaji",
+            x: 93,
+            y: 298
+          },
+          {
+            q: "Where is Chilika Lake, India's largest coastal lagoon?",
+            a: "Odisha",
+            short: "Odisha",
+            region: "Eastern India",
+            capital: "Bhubaneswar",
+            x: 216,
+            y: 252
+          },
+          {
+            q: "Which Union Territory has Pangong Tso and the world's highest motorable road?",
+            a: "Ladakh",
+            short: "Ladakh (UT)",
+            region: "Northern India",
+            capital: "Leh",
+            x: 134,
+            y: 66
+          },
+          {
+            q: "At which state do the Alaknanda and Bhagirathi unite to form the Ganga?",
+            a: "Uttarakhand",
+            short: "Uttarakhand",
+            region: "Northern India",
+            capital: "Dehradun",
+            x: 156,
+            y: 122
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Set 4",
+        subtitle: "Valleys, Diamonds, Peaks & Islands",
+        accentColor: "from-purple-600 to-indigo-700",
+        badgeBg: "bg-purple-50 text-purple-800 border-purple-200",
+        questions: [
+          {
+            q: "Famous for the Dzukou Valley, which state is the land of Head Hunters?",
+            a: "Nagaland",
+            short: "Nagaland",
+            region: "Northeast India",
+            capital: "Kohima",
+            x: 347,
+            y: 184
+          },
+          {
+            q: "The Koh-i-Noor diamond was mined from which state?",
+            a: "Andhra Pradesh",
+            short: "Andhra Pradesh",
+            region: "Southern India",
+            capital: "Amaravati",
+            x: 152,
+            y: 304
+          },
+          {
+            q: "Which former western-coast territory merged with Daman and Diu in 2020?",
+            a: "Dadra & Nagar Haveli",
+            short: "Dadra & Nagar Haveli (UT)",
+            region: "Western India",
+            capital: "Silvassa",
+            x: 84,
+            y: 244
+          },
+          {
+            q: "Which least populous state became India's first 100% organic state?",
+            a: "Sikkim",
+            short: "Sikkim",
+            region: "Northeast India",
+            capital: "Gangtok",
+            x: 268,
+            y: 166
+          },
+          {
+            q: "Which northern state is the home of Neeraj Chopra?",
+            a: "Haryana",
+            short: "Haryana",
+            region: "Northern India",
+            capital: "Chandigarh",
+            x: 120,
+            y: 136
+          },
+          {
+            q: "Which Bay of Bengal UT has Cellular Jail and India's active volcano?",
+            a: "Andaman & Nicobar Islands",
+            short: "A & N Islands (UT)",
+            region: "Bay of Bengal",
+            capital: "Port Blair",
+            x: 342,
+            y: 344
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Set 5",
+        subtitle: "Mountains, Canals, Coral & Carvings",
+        accentColor: "from-rose-500 to-orange-600",
+        badgeBg: "bg-rose-50 text-rose-800 border-rose-200",
+        questions: [
+          {
+            q: "This state is home to His Holiness the Dalai Lama.",
+            a: "Himachal Pradesh",
+            short: "Himachal Pradesh",
+            region: "Northern India",
+            capital: "Shimla",
+            x: 136,
+            y: 102
+          },
+          {
+            q: "Which state is the starting point of the Indira Gandhi Canal?",
+            a: "Punjab",
+            short: "Punjab",
+            region: "Northern India",
+            capital: "Chandigarh",
+            x: 115,
+            y: 114
+          },
+          {
+            q: "Which is India's youngest state?",
+            a: "Telangana",
+            short: "Telangana",
+            region: "Southern India",
+            capital: "Hyderabad",
+            x: 152,
+            y: 274
+          },
+          {
+            q: "Which smallest coral-origin Union Territory is of coral origin?",
+            a: "Lakshadweep",
+            short: "Lakshadweep (UT)",
+            region: "Arabian Sea",
+            capital: "Kavaratti",
+            x: 64,
+            y: 360
+          },
+          {
+            q: "Formerly the Lushai Hills, which state became a state after being a UT?",
+            a: "Mizoram",
+            short: "Mizoram",
+            region: "Northeast India",
+            capital: "Aizawl",
+            x: 329,
+            y: 222
+          },
+          {
+            q: "In which state are the Unakoti rock carvings found?",
+            a: "Tripura",
+            short: "Tripura",
+            region: "Northeast India",
+            capital: "Agartala",
+            x: 313,
+            y: 215
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Set 6",
+        subtitle: "Frontiers, Heritage, Monsoons & Ghats",
+        accentColor: "from-cyan-600 to-teal-700",
+        badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-200",
+        questions: [
+          {
+            q: "Which Indian state was demoted to a Union Territory?",
+            a: "Jammu & Kashmir",
+            short: "Jammu & Kashmir (UT)",
+            region: "Northern India",
+            capital: "Srinagar / Jammu",
+            x: 108,
+            y: 74
+          },
+          {
+            q: "Formerly North East Frontier Agency (NEFA), what is this state now called?",
+            a: "Arunachal Pradesh",
+            short: "Arunachal Pradesh",
+            region: "Northeast India",
+            capital: "Itanagar",
+            x: 344,
+            y: 154
+          },
+          {
+            q: "Which state is famous for Bara Imambara?",
+            a: "Uttar Pradesh",
+            short: "Uttar Pradesh",
+            region: "Northern India",
+            capital: "Lucknow",
+            x: 182,
+            y: 166
+          },
+          {
+            q: "Which state receives India's first monsoon showers?",
+            a: "Kerala",
+            short: "Kerala",
+            region: "Southern India",
+            capital: "Thiruvananthapuram",
+            x: 114,
+            y: 356
+          },
+          {
+            q: "Which state has a car-free hill station in the Western Ghats reachable by toy train?",
+            a: "Maharashtra",
+            short: "Maharashtra",
+            region: "Western India",
+            capital: "Mumbai",
+            x: 114,
+            y: 256
+          },
+          {
+            q: "Which state was carved out of Madhya Pradesh in November 2000?",
+            a: "Chhattisgarh",
+            short: "Chhattisgarh",
+            region: "Central India",
+            capital: "Raipur",
+            x: 194,
+            y: 232
+          }
+        ]
+      }
+    ];
 
-const $=id=>document.getElementById(id);
-let current=null,phase="IDLE",remaining=60000,paused=false,timer=null,last=0,activeTab="ANSWERS",mapVisible=true,sound=true,ctx;
+    const SET_DURATION_SEC = 60;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 34;
 
-function soundTone(f,d=.08){if(!sound)return;try{ctx??=new(window.AudioContext||webkitAudioContext);let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
-function renderSets(){
-  $("setsGrid").innerHTML=sets.map((s,i)=>`<article class="h-full min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden"><div><div class="h-1.5 bg-gradient-to-r ${s.color}"></div><div class="p-3 sm:p-4 lg:p-5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 border-slate-200">6 Questions · 1 Min</span><h2 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-slate-900 mt-1.5">${s.title}</h2><p class="text-xs sm:text-sm text-slate-500 line-clamp-2">${s.subtitle}</p></div></div><div class="px-3 pb-3"><button data-set="${i}" class="start w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Start Set →</button></div></article>`).join("");
-  document.querySelectorAll(".start").forEach(b=>b.onclick=()=>start(+b.dataset.set));
-}
-function showHome(){clearInterval(timer);phase="IDLE";$("homeView").classList.remove("hidden");$("quizView").classList.add("hidden");$("allSets").classList.add("hidden");$("mapToggle").classList.add("hidden")}
-function start(i){
-  current=sets[i];clearInterval(timer);phase="ACTIVE";paused=false;remaining=60000;last=performance.now();activeTab="ANSWERS";mapVisible=true;
-  $("homeView").classList.add("hidden");$("quizView").classList.remove("hidden");$("allSets").classList.remove("hidden");
-  $("setBadge").textContent=current.title;$("quizHeading").textContent="Answer All 6 Questions Before 00:00";
-  $("phasePill").textContent="Round Active";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200";
-  $("controls").classList.remove("hidden");$("mapToggle").classList.add("hidden");$("postBar").classList.add("hidden");
-  $("pauseText").textContent="Pause";renderQuestions(false);updateLayout();updateVisual();
-  timer=setInterval(tick,60);
-}
-function renderQuestions(revealed){
-  $("questionsGrid").innerHTML=current.items.map((q,i)=>{
-    const answer=q[1].length>18?q[2]:q[1];
-    return `<article data-i="${i}" class="question-card h-full min-h-0 bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden ${revealed?"cursor-pointer":""}">
-      <div class="flex gap-2 overflow-hidden"><span class="num w-6 h-6 rounded-lg bg-indigo-950 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${i+1}</span><h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${q[0]}</h3></div>
-      ${revealed?`<div class="reveal mt-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-2.5 py-1.5"><div class="flex justify-between gap-1"><b class="text-xs">✓ ${answer}</b><span class="text-[9px] px-1 bg-black/20 rounded">Pin #${i+1}</span></div><div class="text-[9px] mt-1 text-emerald-100 flex justify-between"><span>Capital: <b>${q[4]}</b></span><span>${q[3]}</span></div></div>`:`<div class="mt-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] text-slate-400 font-bold">🔒 Answer hidden until 00:00</div>`}
-    </article>`;
-  }).join("");
-  if(revealed){
-    document.querySelectorAll(".question-card").forEach(el=>{let i=+el.dataset.i;el.onclick=()=>highlight(i)});
-  }
-}
-function project(lat,lon){return{x:22+(lon-68.0)/(97.5-68.0)*456,y:495-(lat-6.5)/(37.2-6.5)*478}}
-function renderMap(){
-  $("pins").innerHTML="";$("mapLegend").innerHTML="";
-  current.items.forEach((q,i)=>{
-    let p=project(q[5],q[6]),g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.i=i;g.style.cursor="pointer";g.setAttribute("transform",`translate(${p.x},${p.y})`);
-    g.innerHTML=`<circle r="13" fill="#1e1b4b" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${i+1}</text>`;
-    g.onclick=()=>highlight(i);$("pins").appendChild(g);
-    let b=document.createElement("button");b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] min-w-0";b.innerHTML=`<b class="w-4 h-4 rounded bg-indigo-950 text-white flex items-center justify-center shrink-0">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;b.onclick=()=>highlight(i);$("mapLegend").appendChild(b);
-  });highlight(0);
-}
-function highlight(i){
-  if(phase!=="REVEALED")return;let q=current.items[i];$("mapState").textContent=q[1];$("mapCapital").textContent="Capital: "+q[4];$("mapRegion").textContent=q[3];
-  document.querySelectorAll(".question-card").forEach(el=>{el.classList.toggle("ring-2",+el.dataset.i===i);el.classList.toggle("ring-amber-500",+el.dataset.i===i)});
-  document.querySelectorAll("#pins g").forEach(el=>{let c=el.querySelector("circle");c.setAttribute("fill",+el.dataset.i===i?"#d97706":"#1e1b4b")});
-  document.querySelectorAll(".map-pill").forEach(el=>{el.classList.toggle("border-amber-500",+el.dataset.i===i);el.classList.toggle("bg-amber-50",+el.dataset.i===i)});
-}
-function updateLayout(){
-  let desktop=innerWidth>=1024;
-  $("mobileTabs").classList.toggle("hidden",phase!=="REVEALED"||desktop);
-  if(phase==="REVEALED"){
-    if(desktop){
-      if(mapVisible){$("content").className="flex-1 min-h-0 grid grid-cols-12 gap-3 overflow-hidden";$("questionsGrid").className="col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 overflow-hidden";$("mapPanel").className="col-span-5 h-full min-h-0 flex flex-col";$("mapToggle").textContent="Hide Map"}
-      else{$("content").className="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden";$("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5 overflow-hidden";$("mapPanel").className="hidden";$("mapToggle").textContent="Show Map"}
-    }else{
-      $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
-      if(activeTab==="MAP"){$("questionsGrid").classList.add("hidden");$("mapPanel").className="h-full min-h-0 flex flex-col"}
-      else{$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-2 overflow-hidden";$("mapPanel").className="hidden"}
+    let currentSet = null;
+    let phase = "IDLE";
+    let remainingMs = SET_DURATION_SEC * 1000;
+    let isPaused = false;
+    let timerInterval = null;
+    let lastTickTimestamp = null;
+    let lastWholeSecond = SET_DURATION_SEC;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let mapVisible = true;
+    let mobileRevealTab = "ANSWERS";
+
+    const homeView = document.getElementById("homeView");
+    const quizView = document.getElementById("quizView");
+    const setsGrid = document.getElementById("setsGrid");
+
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
+    const headerHomeBtn = document.getElementById("headerHomeBtn");
+    const toggleMapBtn = document.getElementById("toggleMapBtn");
+    const toggleMapLabel = document.getElementById("toggleMapLabel");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundLabel = document.getElementById("soundLabel");
+
+    const activeSetBadge = document.getElementById("activeSetBadge");
+    const activeSetHeading = document.getElementById("activeSetHeading");
+    const linearTimerBar = document.getElementById("linearTimerBar");
+    const phasePill = document.getElementById("phasePill");
+    const phaseDot = document.getElementById("phaseDot");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const pausedBadge = document.getElementById("pausedBadge");
+
+    const timerRingCircle = document.getElementById("timerRingCircle");
+    const timerIconCenter = document.getElementById("timerIconCenter");
+    const timerDigitalText = document.getElementById("timerDigitalText");
+    const timerSubLabel = document.getElementById("timerSubLabel");
+    const timerHintText = document.getElementById("timerHintText");
+
+    const activeControlsGroup = document.getElementById("activeControlsGroup");
+    const pauseResumeBtn = document.getElementById("pauseResumeBtn");
+    const pauseResumeIcon = document.getElementById("pauseResumeIcon");
+    const pauseResumeText = document.getElementById("pauseResumeText");
+    const resetTimerBtn = document.getElementById("resetTimerBtn");
+    const revealAllNowBtn = document.getElementById("revealAllNowBtn");
+
+    const quizContentLayout = document.getElementById("quizContentLayout");
+    const questionsGrid = document.getElementById("questionsGrid");
+    const indiaMapPanel = document.getElementById("indiaMapPanel");
+    const mobileRevealTabs = document.getElementById("mobileRevealTabs");
+    const mobileTabAnswersBtn = document.getElementById("mobileTabAnswersBtn");
+    const mobileTabMapBtn = document.getElementById("mobileTabMapBtn");
+    const mapSetTag = document.getElementById("mapSetTag");
+    const mapInfoNumber = document.getElementById("mapInfoNumber");
+    const mapInfoState = document.getElementById("mapInfoState");
+    const mapInfoRegion = document.getElementById("mapInfoRegion");
+    const mapInfoCapital = document.getElementById("mapInfoCapital");
+    const mapPinsLayer = document.getElementById("mapPinsLayer");
+    const mapLegendPills = document.getElementById("mapLegendPills");
+
+    const postRevealActionsBar = document.getElementById("postRevealActionsBar");
+    const playAgainSetBtn = document.getElementById("playAgainSetBtn");
+    const goNextSetBtn = document.getElementById("goNextSetBtn");
+    const goNextSetBtnText = document.getElementById("goNextSetBtnText");
+    const chooseAnotherSetBtn = document.getElementById("chooseAnotherSetBtn");
+
+    function getMapPinCoordinates(item) {
+      return { x: item.x, y: item.y };
     }
-  }else{
-    $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden";$("mapPanel").className="hidden";
-  }
-}
-function reveal(){
-  if(phase==="REVEALED")return;clearInterval(timer);phase="REVEALED";remaining=0;
-  soundTone(523);setTimeout(()=>soundTone(659),100);setTimeout(()=>soundTone(784),200);
-  $("phasePill").textContent="Answers & Map Revealed";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200";
-  $("quizHeading").textContent=current.title+" - All 6 Answers & Map Locations";$("timer").textContent="00:00";$("timer").className="mono text-xl sm:text-2xl font-extrabold text-emerald-600";$("timerLabel").textContent="Complete";$("linear").style.width="0%";$("ring").style.strokeDashoffset="213.63";
-  $("controls").classList.add("hidden");$("mapToggle").classList.remove("hidden");$("postBar").classList.remove("hidden");
-  let next=current===sets[sets.length-1]?1:sets.indexOf(current)+2;$("nextSet").textContent="Next Set (Set "+next+")";renderQuestions(true);renderMap();updateLayout();
-}
-function tick(){if(paused){last=performance.now();return}let now=performance.now();remaining=Math.max(0,remaining-(now-last));last=now;updateVisual();if(remaining<=0)reveal()}
-function updateVisual(){if(phase!=="ACTIVE")return;let sec=Math.ceil(remaining/1000),fraction=remaining/60000;$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("linear").style.width=(fraction*100)+"%";$("ring").style.strokeDashoffset=213.63*(1-fraction);$("ring").style.stroke=sec<=10?"#dc2626":sec<=20?"#d97706":"#10b981";$("timer").className="mono text-xl sm:text-2xl font-extrabold "+(sec<=10?"text-red-600":sec<=20?"text-amber-600":"text-slate-900")}
 
-$("brandHome").onclick=$("allSets").onclick=showHome;$("chooseAnother").onclick=showHome;$("revealNow").onclick=reveal;$("reset").onclick=()=>start(sets.indexOf(current));$("replay").onclick=()=>start(sets.indexOf(current));$("nextSet").onclick=()=>start(current===sets[sets.length-1]?0:sets.indexOf(current)+1);
-$("pause").onclick=()=>{if(phase!=="ACTIVE")return;paused=!paused;$("pauseText").textContent=paused?"Resume":"Pause";last=performance.now()};
-$("mapToggle").onclick=()=>{if(phase!=="REVEALED")return;if(innerWidth>=1024)mapVisible=!mapVisible;else activeTab=activeTab==="MAP"?"ANSWERS":"MAP";updateLayout()};
-$("answersTab").onclick=()=>{activeTab="ANSWERS";updateLayout()};$("mapTab").onclick=()=>{activeTab="MAP";updateLayout()};
-$("soundToggle").onclick=()=>{sound=!sound;$("soundText").textContent=sound?"Sound On":"Muted";$("soundToggle").firstChild.textContent=sound?"🔊 ":"🔇 ";if(sound)soundTone(660)};
-addEventListener("resize",updateLayout);
-document.addEventListener("keydown",e=>{
- if($("quizView").classList.contains("hidden"))return;
- if(e.code==="Space"&&phase==="ACTIVE"){e.preventDefault();$("pause").click()}
- else if(e.code==="Enter"&&phase==="ACTIVE"){e.preventDefault();reveal()}
- else if(e.key.toLowerCase()==="r"){if(current)start(sets.indexOf(current))}
- else if(e.key.toLowerCase()==="m"&&phase==="REVEALED")$("mapToggle").click();
- else if(e.key==="Escape")showHome();
-});
-renderSets();
-</script>
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playUrgentTick() {
+      playTone(880, 0.06, "sine", 0.08);
+    }
+
+    function playRevealChime() {
+      if (!soundEnabled) return;
+      playTone(523.25, 0.14, "triangle", 0.11);
+      setTimeout(() => playTone(659.25, 0.14, "triangle", 0.11), 95);
+      setTimeout(() => playTone(783.99, 0.16, "triangle", 0.12), 190);
+      setTimeout(() => playTone(1046.5, 0.32, "triangle", 0.13), 290);
+    }
+
+    function updateSoundUI() {
+      if (soundEnabled) {
+        soundIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>`;
+        soundLabel.textContent = "Sound On";
+      } else {
+        soundIcon.innerHTML = `<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`;
+        soundLabel.textContent = "Muted";
+      }
+    }
+
+    function formatMMSS(totalSeconds) {
+      const clamped = Math.max(0, Math.ceil(totalSeconds));
+      const mins = Math.floor(clamped / 60);
+      const secs = clamped % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderSetCards() {
+      setsGrid.innerHTML = "";
+      QUIZ_SETS.forEach((setItem) => {
+        const card = document.createElement("div");
+        card.className =
+          "group h-full min-h-0 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:shadow-indigo-950/10 transition-all duration-200 flex flex-col justify-between overflow-hidden";
+
+        card.innerHTML = `
+          <div class="min-h-0 flex flex-col">
+            <div class="h-1.5 w-full shrink-0 bg-gradient-to-r ${setItem.accentColor}"></div>
+            <div class="p-3 sm:p-4 lg:p-5 flex flex-col justify-center">
+              <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold border ${setItem.badgeBg}">
+                  6 Questions &bull; 1 Min
+                </span>
+              </div>
+
+              <h3 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-slate-900 leading-tight group-hover:text-indigo-900 transition">
+                ${setItem.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium leading-snug mt-0.5 line-clamp-2">
+                ${setItem.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-3 sm:px-4 lg:px-5 pb-3 sm:pb-4 shrink-0">
+            <button
+              type="button"
+              data-set-id="${setItem.id}"
+              class="start-set-btn w-full py-2 sm:py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-indigo-950 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs transition"
+            >
+              <span>Start Set</span>
+              <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </div>
+        `;
+        setsGrid.appendChild(card);
+      });
+
+      document.querySelectorAll(".start-set-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          initAudio();
+          const setId = parseInt(btn.getAttribute("data-set-id"), 10);
+          startSet(setId);
+        });
+      });
+    }
+
+    function showView(viewName) {
+      homeView.classList.add("hidden");
+      quizView.classList.add("hidden");
+
+      if (viewName === "HOME") {
+        stopTimer();
+        phase = "IDLE";
+        homeView.classList.remove("hidden");
+        headerHomeBtn.classList.add("hidden");
+        toggleMapBtn.classList.add("hidden");
+      } else if (viewName === "QUIZ") {
+        quizView.classList.remove("hidden");
+        headerHomeBtn.classList.remove("hidden");
+      }
+    }
+
+    function updateLayoutGrid() {
+      const isDesktop = window.innerWidth >= 1024;
+
+      if (phase === "REVEALED") {
+        if (isDesktop) {
+          mobileRevealTabs.classList.add("hidden");
+          questionsGrid.classList.remove("hidden");
+
+          if (mapVisible) {
+            quizContentLayout.className = "flex-1 min-h-0 grid grid-cols-12 gap-3 overflow-hidden";
+            questionsGrid.className = "col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 overflow-hidden";
+            indiaMapPanel.classList.remove("hidden");
+            indiaMapPanel.classList.add("col-span-5");
+            toggleMapLabel.textContent = "Hide Map";
+          } else {
+            quizContentLayout.className = "flex-1 min-h-0 grid grid-cols-1 gap-2.5 overflow-hidden";
+            questionsGrid.className = "h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5 overflow-hidden";
+            indiaMapPanel.classList.add("hidden");
+            indiaMapPanel.classList.remove("col-span-5");
+            toggleMapLabel.textContent = "Show Map";
+          }
+        } else {
+          mobileRevealTabs.classList.remove("hidden");
+          quizContentLayout.className = "flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
+          indiaMapPanel.classList.remove("col-span-5");
+
+          if (mobileRevealTab === "MAP") {
+            questionsGrid.classList.add("hidden");
+            indiaMapPanel.classList.remove("hidden");
+            mobileTabMapBtn.className = "py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-indigo-950 shadow-2xs transition";
+            mobileTabAnswersBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+            toggleMapLabel.textContent = "Show Answers";
+          } else {
+            indiaMapPanel.classList.add("hidden");
+            questionsGrid.classList.remove("hidden");
+            questionsGrid.className = "h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-2 overflow-hidden";
+            mobileTabAnswersBtn.className = "py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-indigo-950 shadow-2xs transition";
+            mobileTabMapBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+            toggleMapLabel.textContent = "Show Map";
+          }
+        }
+      } else {
+        mobileRevealTabs.classList.add("hidden");
+        quizContentLayout.className = "flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
+        questionsGrid.classList.remove("hidden");
+        questionsGrid.className =
+          "h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 sm:gap-2.5 overflow-hidden";
+        indiaMapPanel.classList.add("hidden");
+        indiaMapPanel.classList.remove("col-span-5");
+      }
+    }
+
+    function renderSetQuestions(revealed = false) {
+      questionsGrid.innerHTML = "";
+      currentSet.questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.setAttribute("data-q-index", idx);
+        card.className =
+          "question-card h-full min-h-0 bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 shadow-xs flex flex-col justify-between transition-all duration-200 hover:border-indigo-400 overflow-hidden";
+
+        if (revealed) {
+          card.classList.add("cursor-pointer");
+        }
+
+        const displayAnswer =
+          item.short && item.short !== item.a && !item.short.includes("(UT)") && !item.short.includes("(NCT)")
+            ? `${item.a} (${item.short})`
+            : item.a;
+
+        const qTextClass = revealed ? "fluid-q-revealed" : "fluid-q-text";
+
+        const answerBlock = revealed
+          ? `
+            <div class="animate-reveal mt-1.5 shrink-0 rounded-lg sm:rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-2.5 sm:px-3 py-1.5 sm:py-2 shadow-xs border border-emerald-500" style="animation-delay: ${idx * 45}ms;">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="text-xs sm:text-sm font-extrabold tracking-tight truncate">${displayAnswer}</span>
+                </div>
+                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/20 text-emerald-50 shrink-0">
+                  Pin #${idx + 1}
+                </span>
+              </div>
+              <div class="mt-1 pt-1 border-t border-white/15 flex items-center justify-between text-[10px] text-emerald-100 font-medium truncate">
+                <span class="truncate">Capital: <strong class="text-white">${item.capital}</strong></span>
+                <span class="shrink-0 ml-2">${item.region}</span>
+              </div>
+            </div>
+          `
+          : `
+            <div class="mt-1.5 shrink-0 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-2.5 py-1.5 flex items-center justify-between gap-2 text-slate-400">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span class="text-[10px] font-bold uppercase tracking-wider truncate">Answer hidden until 00:00</span>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400 shrink-0">#${idx + 1}</span>
+            </div>
+          `;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2 min-h-0 overflow-hidden">
+            <span class="card-num-badge w-6 h-6 rounded-lg bg-indigo-950 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+              ${idx + 1}
+            </span>
+            <h3 class="${qTextClass} font-bold text-slate-900">
+              ${item.q}
+            </h3>
+          </div>
+          ${answerBlock}
+        `;
+
+        if (revealed) {
+          card.addEventListener("mouseenter", () => highlightLocation(idx));
+          card.addEventListener("click", () => highlightLocation(idx));
+        }
+
+        questionsGrid.appendChild(card);
+      });
+    }
+
+    function renderIndiaMapPins() {
+      if (!currentSet) return;
+      mapSetTag.textContent = `${currentSet.title} Map`;
+      mapPinsLayer.innerHTML = "";
+      mapLegendPills.innerHTML = "";
+
+      const projectedPoints = currentSet.questions.map((item) => getMapPinCoordinates(item));
+
+      currentSet.questions.forEach((item, idx) => {
+        const pt = projectedPoints[idx];
+
+        let labelDx = 14;
+        let labelDy = 4;
+        let textAnchor = "start";
+
+        if (pt.x > 290) {
+          labelDx = -14;
+          textAnchor = "end";
+        }
+        if (currentSet.id === 3 && idx === 4) {
+          labelDy = -10;
+        }
+        if (currentSet.id === 5 && idx === 0) {
+          labelDx = 14;
+          labelDy = -6;
+        }
+        if (currentSet.id === 5 && idx === 1) {
+          labelDx = -14;
+          textAnchor = "end";
+          labelDy = 6;
+        }
+        if (currentSet.id === 5 && idx === 4) {
+          labelDx = -14;
+          textAnchor = "end";
+          labelDy = 10;
+        }
+        if (currentSet.id === 5 && idx === 5) {
+          labelDx = -14;
+          textAnchor = "end";
+          labelDy = -6;
+        }
+
+        const pinGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        pinGroup.setAttribute("class", "map-pin-group");
+        pinGroup.setAttribute("data-pin-index", idx);
+        pinGroup.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+
+        const shortLabel = item.a.length > 16 ? item.short : item.a;
+        const pillWidth = Math.max(54, shortLabel.length * 6.3 + 12);
+        const pillX = textAnchor === "start" ? labelDx - 4 : labelDx - pillWidth + 4;
+
+        pinGroup.innerHTML = `
+          <circle
+            class="map-pin-pulse hidden"
+            cx="0"
+            cy="0"
+            r="14"
+            fill="#f59e0b"
+            opacity="0.45"
+          />
+          <circle
+            class="pin-outer-ring"
+            cx="0"
+            cy="0"
+            r="11.5"
+            fill="#1e1b4b"
+            stroke="#ffffff"
+            stroke-width="2.2"
+            filter="url(#pinShadow)"
+          />
+          <text
+            x="0"
+            y="3.8"
+            text-anchor="middle"
+            fill="#ffffff"
+            font-size="10.5"
+            font-weight="800"
+          >${idx + 1}</text>
+          <g class="pin-label-tag">
+            <rect
+              x="${pillX}"
+              y="${labelDy - 11}"
+              width="${pillWidth}"
+              height="16"
+              rx="5"
+              fill="#ffffff"
+              fill-opacity="0.93"
+              stroke="#cbd5e1"
+              stroke-width="0.9"
+            />
+            <text
+              x="${labelDx}"
+              y="${labelDy}"
+              text-anchor="${textAnchor}"
+              fill="#0f172a"
+              font-size="9.5"
+              font-weight="800"
+            >${shortLabel}</text>
+          </g>
+        `;
+
+        pinGroup.addEventListener("mouseenter", () => highlightLocation(idx));
+        pinGroup.addEventListener("click", () => highlightLocation(idx));
+        mapPinsLayer.appendChild(pinGroup);
+
+        const pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.setAttribute("data-legend-index", idx);
+        pillBtn.className =
+          "map-legend-btn flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:border-indigo-400 text-left transition text-[11px] min-w-0";
+        pillBtn.innerHTML = `
+          <span class="legend-num w-4 h-4 rounded bg-indigo-950 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <span class="font-bold text-slate-800 truncate">${item.a}</span>
+        `;
+        pillBtn.addEventListener("mouseenter", () => highlightLocation(idx));
+        pillBtn.addEventListener("click", () => highlightLocation(idx));
+        mapLegendPills.appendChild(pillBtn);
+      });
+
+      highlightLocation(0);
+    }
+
+    function highlightLocation(index) {
+      if (!currentSet || phase !== "REVEALED") return;
+      const item = currentSet.questions[index];
+      if (!item) return;
+
+      mapInfoNumber.textContent = `#${index + 1}`;
+      mapInfoState.textContent = item.a;
+      mapInfoRegion.textContent = item.region;
+      mapInfoCapital.textContent = `Capital: ${item.capital}`;
+
+      let activeGroupEl = null;
+      document.querySelectorAll(".map-pin-group").forEach((g) => {
+        const pIdx = parseInt(g.getAttribute("data-pin-index"), 10);
+        const pulseCircle = g.querySelector(".map-pin-pulse");
+        const outerRing = g.querySelector(".pin-outer-ring");
+        const labelRect = g.querySelector(".pin-label-tag rect");
+        const labelText = g.querySelector(".pin-label-tag text");
+
+        if (pIdx === index) {
+          pulseCircle.classList.remove("hidden");
+          outerRing.setAttribute("fill", "#d97706");
+          outerRing.setAttribute("r", "13.5");
+          labelRect.setAttribute("fill", "#1e1b4b");
+          labelRect.setAttribute("stroke", "#f59e0b");
+          labelText.setAttribute("fill", "#ffffff");
+          activeGroupEl = g;
+        } else {
+          pulseCircle.classList.add("hidden");
+          outerRing.setAttribute("fill", "#1e1b4b");
+          outerRing.setAttribute("r", "11");
+          labelRect.setAttribute("fill", "#ffffff");
+          labelRect.setAttribute("stroke", "#cbd5e1");
+          labelText.setAttribute("fill", "#0f172a");
+        }
+      });
+
+      if (activeGroupEl && mapPinsLayer) {
+        mapPinsLayer.appendChild(activeGroupEl);
+      }
+
+      document.querySelectorAll(".question-card").forEach((card) => {
+        const cIdx = parseInt(card.getAttribute("data-q-index"), 10);
+        const numBadge = card.querySelector(".card-num-badge");
+        if (cIdx === index) {
+          card.classList.add("ring-2", "ring-amber-500", "border-amber-400", "bg-amber-50/20");
+          if (numBadge) {
+            numBadge.classList.remove("bg-indigo-950");
+            numBadge.classList.add("bg-amber-600");
+          }
+        } else {
+          card.classList.remove("ring-2", "ring-amber-500", "border-amber-400", "bg-amber-50/20");
+          if (numBadge) {
+            numBadge.classList.add("bg-indigo-950");
+            numBadge.classList.remove("bg-amber-600");
+          }
+        }
+      });
+
+      document.querySelectorAll(".map-legend-btn").forEach((btn) => {
+        const lIdx = parseInt(btn.getAttribute("data-legend-index"), 10);
+        const lNum = btn.querySelector(".legend-num");
+        if (lIdx === index) {
+          btn.classList.add("border-amber-500", "bg-amber-50/80", "ring-1", "ring-amber-400");
+          if (lNum) {
+            lNum.classList.remove("bg-indigo-950");
+            lNum.classList.add("bg-amber-600");
+          }
+        } else {
+          btn.classList.remove("border-amber-500", "bg-amber-50/80", "ring-1", "ring-amber-400");
+          if (lNum) {
+            lNum.classList.add("bg-indigo-950");
+            lNum.classList.remove("bg-amber-600");
+          }
+        }
+      });
+    }
+
+    function startSet(setId) {
+      const found = QUIZ_SETS.find((s) => s.id === setId);
+      if (!found) return;
+      currentSet = found;
+
+      stopTimer();
+      phase = "ACTIVE";
+      isPaused = false;
+      mapVisible = true;
+      mobileRevealTab = "ANSWERS";
+      remainingMs = SET_DURATION_SEC * 1000;
+      lastWholeSecond = SET_DURATION_SEC;
+
+      activeSetBadge.textContent = currentSet.title;
+      activeSetHeading.textContent = "Answer All 6 Questions Before 00:00";
+
+      phasePill.className =
+        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200";
+      phaseDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping";
+      phaseLabel.textContent = "Round Active";
+      pausedBadge.classList.add("hidden");
+
+      timerSubLabel.textContent = "Time Left";
+      timerHintText.textContent = "Reveals at 00:00";
+      timerDigitalText.className =
+        "font-mono-timer text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight my-0.5";
+      timerIconCenter.innerHTML = `
+        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      `;
+
+      activeControlsGroup.classList.remove("hidden");
+      toggleMapBtn.classList.add("hidden");
+      postRevealActionsBar.classList.add("hidden");
+      updatePauseButtonUI();
+
+      updateLayoutGrid();
+      renderSetQuestions(false);
+      showView("QUIZ");
+      updateTimerVisuals();
+      startTimerLoop();
+    }
+
+    function revealAllAnswers() {
+      if (phase === "REVEALED") return;
+      stopTimer();
+      phase = "REVEALED";
+      remainingMs = 0;
+
+      playRevealChime();
+
+      phasePill.className =
+        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-800 border border-indigo-200";
+      phaseDot.className = "w-1.5 h-1.5 rounded-full bg-indigo-600";
+      phaseLabel.textContent = "Answers & Map Revealed";
+      pausedBadge.classList.add("hidden");
+
+      activeSetHeading.textContent = `${currentSet.title} — All 6 Answers & Map Locations`;
+
+      timerSubLabel.textContent = "Complete";
+      timerDigitalText.textContent = "00:00";
+      timerDigitalText.className =
+        "font-mono-timer text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight my-0.5";
+      timerHintText.textContent = "Time's up!";
+      timerRingCircle.style.stroke = "#10b981";
+      timerRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+      linearTimerBar.style.width = "0%";
+      timerIconCenter.innerHTML = `
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      `;
+
+      activeControlsGroup.classList.add("hidden");
+      toggleMapBtn.classList.remove("hidden");
+
+      updateLayoutGrid();
+      renderSetQuestions(true);
+      renderIndiaMapPins();
+
+      const nextSetId = currentSet.id < QUIZ_SETS.length ? currentSet.id + 1 : 1;
+      goNextSetBtnText.textContent = `Next Set (Set ${nextSetId})`;
+      goNextSetBtn.setAttribute("data-next-set", nextSetId);
+      postRevealActionsBar.classList.remove("hidden");
+    }
+
+    function startTimerLoop() {
+      stopTimer();
+      lastTickTimestamp = performance.now();
+      timerInterval = setInterval(() => {
+        if (isPaused) {
+          lastTickTimestamp = performance.now();
+          return;
+        }
+
+        const now = performance.now();
+        const delta = now - lastTickTimestamp;
+        lastTickTimestamp = now;
+        remainingMs = Math.max(0, remainingMs - delta);
+
+        const wholeSec = Math.ceil(remainingMs / 1000);
+        if (wholeSec < lastWholeSecond) {
+          lastWholeSecond = wholeSec;
+          if (phase === "ACTIVE" && wholeSec > 0 && wholeSec <= 5) {
+            playUrgentTick();
+          }
+        }
+
+        updateTimerVisuals();
+
+        if (remainingMs <= 0 && phase === "ACTIVE") {
+          revealAllAnswers();
+        }
+      }, 60);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerVisuals() {
+      if (phase !== "ACTIVE") return;
+
+      const displaySeconds = Math.ceil(remainingMs / 1000);
+      timerDigitalText.textContent = formatMMSS(displaySeconds);
+
+      const fraction = remainingMs / (SET_DURATION_SEC * 1000);
+      const offset = RING_CIRCUMFERENCE * (1 - fraction);
+      timerRingCircle.style.strokeDashoffset = offset;
+      linearTimerBar.style.width = `${fraction * 100}%`;
+
+      if (displaySeconds <= 10) {
+        timerRingCircle.style.stroke = "#dc2626";
+        linearTimerBar.className =
+          "h-full bg-gradient-to-r from-red-500 to-rose-600 transition-all duration-200 ease-linear";
+        timerDigitalText.className =
+          "font-mono-timer text-xl sm:text-2xl font-extrabold text-red-600 animate-pulse tracking-tight my-0.5";
+      } else if (displaySeconds <= 20) {
+        timerRingCircle.style.stroke = "#d97706";
+        linearTimerBar.className =
+          "h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-200 ease-linear";
+        timerDigitalText.className =
+          "font-mono-timer text-xl sm:text-2xl font-extrabold text-amber-600 tracking-tight my-0.5";
+      } else {
+        timerRingCircle.style.stroke = "#10b981";
+        linearTimerBar.className =
+          "h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 transition-all duration-200 ease-linear";
+        timerDigitalText.className =
+          "font-mono-timer text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight my-0.5";
+      }
+    }
+
+    function updatePauseButtonUI() {
+      if (isPaused) {
+        pausedBadge.classList.remove("hidden");
+        pauseResumeText.textContent = "Resume";
+        pauseResumeIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      } else {
+        pausedBadge.classList.add("hidden");
+        pauseResumeText.textContent = "Pause";
+        pauseResumeIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-slate-700" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+      }
+    }
+
+    brandHomeBtn.addEventListener("click", () => showView("HOME"));
+    headerHomeBtn.addEventListener("click", () => showView("HOME"));
+
+    toggleMapBtn.addEventListener("click", () => {
+      if (phase !== "REVEALED") return;
+      if (window.innerWidth >= 1024) {
+        mapVisible = !mapVisible;
+      } else {
+        mobileRevealTab = mobileRevealTab === "MAP" ? "ANSWERS" : "MAP";
+      }
+      updateLayoutGrid();
+    });
+
+    mobileTabAnswersBtn.addEventListener("click", () => {
+      mobileRevealTab = "ANSWERS";
+      updateLayoutGrid();
+    });
+
+    mobileTabMapBtn.addEventListener("click", () => {
+      mobileRevealTab = "MAP";
+      updateLayoutGrid();
+    });
+
+    window.addEventListener("resize", () => {
+      if (!quizView.classList.contains("hidden")) {
+        updateLayoutGrid();
+      }
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        initAudio();
+        playTone(660, 0.06, "sine", 0.05);
+      }
+      updateSoundUI();
+    });
+
+    pauseResumeBtn.addEventListener("click", () => {
+      if (phase !== "ACTIVE") return;
+      isPaused = !isPaused;
+      lastTickTimestamp = performance.now();
+      updatePauseButtonUI();
+    });
+
+    resetTimerBtn.addEventListener("click", () => {
+      if (!currentSet) return;
+      startSet(currentSet.id);
+    });
+
+    revealAllNowBtn.addEventListener("click", () => {
+      initAudio();
+      revealAllAnswers();
+    });
+
+    playAgainSetBtn.addEventListener("click", () => {
+      if (!currentSet) return;
+      startSet(currentSet.id);
+    });
+
+    goNextSetBtn.addEventListener("click", () => {
+      const nextId = parseInt(goNextSetBtn.getAttribute("data-next-set"), 10);
+      startSet(nextId);
+    });
+
+    chooseAnotherSetBtn.addEventListener("click", () => {
+      showView("HOME");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (quizView.classList.contains("hidden")) return;
+      if (e.code === "Space" && phase === "ACTIVE") {
+        e.preventDefault();
+        isPaused = !isPaused;
+        lastTickTimestamp = performance.now();
+        updatePauseButtonUI();
+      } else if (e.code === "Enter" && phase === "ACTIVE") {
+        e.preventDefault();
+        initAudio();
+        revealAllAnswers();
+      } else if (e.key === "r" || e.key === "R") {
+        if (currentSet) startSet(currentSet.id);
+      } else if ((e.key === "m" || e.key === "M") && phase === "REVEALED") {
+        toggleMapBtn.click();
+      } else if (e.key === "Escape") {
+        showView("HOME");
+      }
+    });
+
+    updateSoundUI();
+    renderSetCards();
+  </script>
 </body>
 </html>
