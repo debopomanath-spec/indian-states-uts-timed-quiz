@@ -94,7 +94,9 @@
 
         <div id="content" class="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden">
           <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden"></div>
-          <aside id="mapPanel" class="hidden h-full min-h-0 flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
+
+          <!-- Right-side Map Panel on Big Screens -->
+          <aside id="mapPanel" style="display:none" class="h-full min-h-0 flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div class="shrink-0 px-2.5 py-1.5 bg-slate-900 text-white flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <b id="mapState" class="f-sub block truncate">Madhya Pradesh</b>
@@ -234,19 +236,45 @@ function highlight(i){
 }
 function setZoom(z){zoom=Math.max(1,Math.min(2.4,z));$("mapViewport").style.transform=`scale(${zoom})`}
 function updateLayout(){
-  let desktop=innerWidth>=1024;
-  $("mobileTabs").classList.toggle("hidden",phase!=="REVEALED"||desktop);
+  let wide=window.innerWidth>=768;
+  $("mobileTabs").style.display=(phase==="REVEALED"&&!wide)?"grid":"none";
   if(phase==="REVEALED"){
-    if(desktop){
-      if(mapVisible){$("content").className="flex-1 min-h-0 grid grid-cols-12 gap-2.5 overflow-hidden";$("questionsGrid").className="col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2 overflow-hidden";$("mapPanel").className="col-span-5 h-full min-h-0 flex flex-col";$("mapToggle").textContent="Hide Map"}
-      else{$("content").className="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden";$("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2 overflow-hidden";$("mapPanel").className="hidden";$("mapToggle").textContent="Show Map"}
+    if(wide){
+      if(mapVisible){
+        $("content").style.display="grid";
+        $("content").style.gridTemplateColumns="7fr 5fr";
+        $("questionsGrid").style.display="grid";
+        $("questionsGrid").className="h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2 overflow-hidden";
+        $("mapPanel").style.display="flex";
+        $("mapPanel").className="h-full min-h-0 flex-col bg-white rounded-xl border border-slate-200 overflow-hidden";
+        $("mapToggle").textContent="Hide Map";
+      }else{
+        $("content").style.display="grid";
+        $("content").style.gridTemplateColumns="1fr";
+        $("questionsGrid").style.display="grid";
+        $("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2 overflow-hidden";
+        $("mapPanel").style.display="none";
+        $("mapToggle").textContent="Show Map";
+      }
     }else{
-      $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
-      if(activeTab==="MAP"){$("questionsGrid").classList.add("hidden");$("mapPanel").className="h-full min-h-0 flex flex-col"}
-      else{$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-1.5 overflow-hidden";$("mapPanel").className="hidden"}
+      $("content").style.display="grid";
+      $("content").style.gridTemplateColumns="1fr";
+      if(activeTab==="MAP"){
+        $("questionsGrid").style.display="none";
+        $("mapPanel").style.display="flex";
+        $("mapPanel").className="h-full min-h-0 flex-col bg-white rounded-xl border border-slate-200 overflow-hidden";
+      }else{
+        $("questionsGrid").style.display="grid";
+        $("questionsGrid").className="h-full min-h-0 grid grid-cols-1 grid-rows-6 gap-1.5 overflow-hidden";
+        $("mapPanel").style.display="none";
+      }
     }
   }else{
-    $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden";$("mapPanel").className="hidden";
+    $("content").style.display="grid";
+    $("content").style.gridTemplateColumns="1fr";
+    $("questionsGrid").style.display="grid";
+    $("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden";
+    $("mapPanel").style.display="none";
   }
 }
 function reveal(){
@@ -261,7 +289,7 @@ function tick(){if(paused){last=performance.now();return}let now=performance.now
 function updateVisual(){if(phase!=="ACTIVE")return;let sec=Math.ceil(remaining/1000),fraction=remaining/60000;$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("linear").style.width=(fraction*100)+"%";$("ring").style.strokeDashoffset=213.63*(1-fraction);$("ring").style.stroke=sec<=10?"#dc2626":sec<=20?"#d97706":"#10b981";$("timer").className="mono f-timer font-extrabold "+(sec<=10?"text-red-600":sec<=20?"text-amber-600":"text-slate-900")}
 $("brandHome").onclick=$("allSets").onclick=showHome;$("chooseAnother").onclick=showHome;$("revealNow").onclick=reveal;$("reset").onclick=()=>start(sets.indexOf(current));$("replay").onclick=()=>start(sets.indexOf(current));$("nextSet").onclick=()=>start(current===sets[sets.length-1]?0:sets.indexOf(current)+1);
 $("pause").onclick=()=>{if(phase!=="ACTIVE")return;paused=!paused;$("pauseText").textContent=paused?"Resume":"Pause";last=performance.now()};
-$("mapToggle").onclick=()=>{if(phase!=="REVEALED")return;if(innerWidth>=1024)mapVisible=!mapVisible;else activeTab=activeTab==="MAP"?"ANSWERS":"MAP";updateLayout()};
+$("mapToggle").onclick=()=>{if(phase!=="REVEALED")return;if(window.innerWidth>=768)mapVisible=!mapVisible;else activeTab=activeTab==="MAP"?"ANSWERS":"MAP";updateLayout()};
 $("answersTab").onclick=()=>{activeTab="ANSWERS";updateLayout()};$("mapTab").onclick=()=>{activeTab="MAP";updateLayout()};
 $("zoomIn").onclick=()=>setZoom(zoom+0.35);$("zoomOut").onclick=()=>setZoom(zoom-0.35);$("zoomReset").onclick=()=>setZoom(1);
 $("soundToggle").onclick=()=>{sound=!sound;$("soundText").textContent=sound?"Sound On":"Muted";$("soundToggle").firstChild.textContent=sound?"🔊 ":"🔇 ";if(sound)soundTone(660)};
