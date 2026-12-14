@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{color-scheme:light}
+    html{font-size:clamp(11px,min(0.85vw,1.35vh),15px)}
     html,body{height:100%;height:100dvh;overflow:hidden;margin:0}
     body{font-family:"Plus Jakarta Sans",sans-serif;background:#f8fafc;background-image:radial-gradient(at 0 0,rgba(255,153,51,.09),transparent 50%),radial-gradient(at 100% 0,rgba(19,136,8,.08),transparent 50%),radial-gradient(at 50% 100%,rgba(30,58,138,.06),transparent 50%)}
     .mono{font-family:"JetBrains Mono",monospace}
@@ -17,69 +18,94 @@
     @keyframes reveal{from{opacity:0;transform:perspective(600px) rotateX(-16deg) translateY(6px)}to{opacity:1;transform:none}}
     .ring{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s linear,stroke .3s ease}
     #mapViewport{transition:transform .25s ease;transform-origin:center center}
+    .f-title{font-size:clamp(.95rem,1.6vw,1.35rem);line-height:1.2}
+    .f-sub{font-size:clamp(.68rem,.95vw,.82rem);line-height:1.3}
+    .f-q{font-size:clamp(.72rem,min(.95vw,1.55vh),.92rem);line-height:1.3}
+    .f-ans{font-size:clamp(.7rem,min(.9vw,1.45vh),.86rem);line-height:1.2}
+    .f-meta{font-size:clamp(.6rem,min(.75vw,1.2vh),.72rem);line-height:1.2}
+    .f-btn{font-size:clamp(.66rem,min(.82vw,1.3vh),.78rem);line-height:1.1}
+    .f-timer{font-size:clamp(.95rem,min(1.4vw,2.2vh),1.35rem);line-height:1}
   </style>
 </head>
 <body class="text-slate-800 antialiased flex flex-col h-dvh overflow-hidden">
   <header class="w-full shrink-0 bg-white/90 backdrop-blur border-b border-slate-200 z-30">
-    <div class="h-1 flex"><div class="flex-1 bg-[#FF9933]"></div><div class="flex-1 bg-white"></div><div class="flex-1 bg-[#138808]"></div></div>
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2">
-      <button id="brandHome" class="flex items-center gap-2 text-left">
-        <span class="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-lg">📍</span>
-        <span><b class="block text-sm sm:text-base text-slate-900">State it right</b><small class="hidden sm:block text-slate-500">States &amp; Union Territories · 1-Minute Set Challenge</small></span>
+    <div class="h-0.5 flex"><div class="flex-1 bg-[#FF9933]"></div><div class="flex-1 bg-white"></div><div class="flex-1 bg-[#138808]"></div></div>
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-1 flex items-center justify-between gap-2">
+      <button id="brandHome" class="flex items-center gap-1.5 text-left min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-sm shrink-0">📍</span>
+        <span class="min-w-0 truncate">
+          <b class="block text-xs sm:text-sm text-slate-900 truncate">State it right</b>
+          <small class="hidden sm:block f-meta text-slate-500 truncate">States &amp; Union Territories · 1-Minute Set Challenge</small>
+        </span>
       </button>
-      <div class="flex gap-2">
-        <button id="mapToggle" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Hide Map</button>
-        <button id="soundToggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">🔊 <span class="hidden md:inline" id="soundText">Sound On</span></button>
-        <button id="allSets" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">☰ All Sets</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mapToggle" class="hidden px-2.5 py-1 rounded-lg f-btn font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">Hide Map</button>
+        <button id="soundToggle" class="px-2.5 py-1 rounded-lg f-btn font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">🔊 <span class="hidden sm:inline" id="soundText">Sound On</span></button>
+        <button id="allSets" class="hidden px-2.5 py-1 rounded-lg f-btn font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200 whitespace-nowrap">☰ All Sets</button>
       </div>
     </div>
   </header>
-  <main class="flex-1 min-h-0 w-full overflow-hidden px-3 sm:px-5 py-2 sm:py-3">
+
+  <main class="flex-1 min-h-0 w-full overflow-hidden px-2.5 sm:px-4 py-1.5 sm:py-2">
     <div class="w-full max-w-7xl mx-auto h-full min-h-0">
-      <section id="homeView" class="h-full flex flex-col gap-2 sm:gap-3">
+      <section id="homeView" class="h-full flex flex-col gap-2">
         <div class="text-center shrink-0">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">
-            <span>📍 State it right</span><span class="text-red-300">•</span><span class="text-[10px] uppercase">1-Minute Challenge</span>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full f-meta font-extrabold bg-red-50 text-red-700 border border-red-200">
+            <span>📍 State it right</span><span class="text-red-300">•</span><span class="uppercase">1-Minute Challenge</span>
           </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Choose a Question Set</h1>
-          <p class="hidden sm:block text-xs text-slate-600 mt-0.5">Choose a set. Review all <b>6 questions</b> for <b>1:00</b>, then unlock every answer and the India map.</p>
+          <h1 class="f-title font-extrabold text-slate-900 mt-0.5">Choose a Question Set</h1>
+          <p class="hidden sm:block f-sub text-slate-600">Choose a set. Review all <b>6 questions</b> for <b>1:00</b>, then unlock every answer and the India map.</p>
         </div>
-        <div id="setsGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 grid-rows-3 lg:grid-rows-2 gap-2.5 sm:gap-4"></div>
+        <div id="setsGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 grid-rows-3 lg:grid-rows-2 gap-2 sm:gap-3"></div>
       </section>
-      <section id="quizView" class="hidden h-full min-h-0 flex flex-col gap-2">
-        <div class="shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="h-1.5 bg-slate-100"><div id="linear" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600" style="width:100%"></div></div>
-          <div class="px-3 py-2 flex items-center justify-between gap-2">
+
+      <section id="quizView" class="hidden h-full min-h-0 flex flex-col gap-1.5">
+        <div class="shrink-0 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="h-1 bg-slate-100"><div id="linear" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600" style="width:100%"></div></div>
+          <div class="px-2.5 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2"><span id="setBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-950 text-white text-xs font-bold">Set 1</span><span id="phasePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">Round Active</span></div>
-              <h2 id="quizHeading" class="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">Answer All 6 Questions Before 00:00</h2>
+              <div class="flex items-center gap-1.5">
+                <span id="setBadge" class="px-2 py-0.5 rounded-md bg-indigo-950 text-white f-meta font-bold shrink-0">Set 1</span>
+                <span id="phasePill" class="px-2 py-0.5 rounded-full f-meta font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 truncate">Round Active</span>
+              </div>
+              <h2 id="quizHeading" class="f-sub font-extrabold text-slate-900 truncate mt-0.5">Answer All 6 Questions Before 00:00</h2>
             </div>
-            <div class="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 shrink-0">
-              <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#e2e8f0" stroke-width="7" fill="none"/><circle id="ring" class="ring" cx="40" cy="40" r="34" stroke="#10b981" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="213.63" stroke-dashoffset="0"/></svg>
-              <div><div class="text-[9px] font-bold uppercase text-slate-400" id="timerLabel">Time Left</div><div id="timer" class="mono text-xl sm:text-2xl font-extrabold">01:00</div></div>
+
+            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 shrink-0">
+              <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#e2e8f0" stroke-width="7" fill="none"/><circle id="ring" class="ring" cx="40" cy="40" r="34" stroke="#10b981" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="213.63" stroke-dashoffset="0"/></svg>
+              <div>
+                <div class="f-meta font-bold uppercase text-slate-400" id="timerLabel">Time Left</div>
+                <div id="timer" class="mono f-timer font-extrabold">01:00</div>
+              </div>
             </div>
-            <div id="controls" class="flex gap-1.5 shrink-0">
-              <button id="pause" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">⏸ <span id="pauseText">Pause</span></button>
-              <button id="reset" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">↻ <span class="hidden sm:inline">Reset</span></button>
-              <button id="revealNow" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-950 text-white">Reveal Now</button>
+
+            <div id="controls" class="flex items-center gap-1 shrink-0">
+              <button id="pause" class="px-2 py-1.5 rounded-lg f-btn font-bold bg-white border border-slate-200 whitespace-nowrap">⏸ <span id="pauseText">Pause</span></button>
+              <button id="reset" class="px-2 py-1.5 rounded-lg f-btn font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">↻ <span class="hidden md:inline">Reset</span></button>
+              <button id="revealNow" class="px-2.5 py-1.5 rounded-lg f-btn font-bold bg-indigo-950 text-white whitespace-nowrap">Reveal Now</button>
             </div>
           </div>
         </div>
-        <div id="mobileTabs" class="hidden shrink-0 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200">
-          <button id="answersTab" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-950">Answers</button>
-          <button id="mapTab" class="py-1.5 rounded-lg text-xs font-bold text-slate-600">India Map</button>
+
+        <div id="mobileTabs" class="hidden shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-200">
+          <button id="answersTab" class="py-1 rounded-md f-btn font-extrabold bg-white text-indigo-950">Answers</button>
+          <button id="mapTab" class="py-1 rounded-md f-btn font-bold text-slate-600">India Map</button>
         </div>
+
         <div id="content" class="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden">
-          <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden"></div>
-          <aside id="mapPanel" class="hidden h-full min-h-0 flex-col bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div class="shrink-0 px-3 py-2 bg-slate-900 text-white flex items-center justify-between gap-2">
-              <div><b id="mapState" class="text-sm">Madhya Pradesh</b><div id="mapCapital" class="text-[10px] text-slate-300">Capital: Bhopal</div></div>
-              <div class="flex items-center gap-1.5">
-                <span id="mapRegion" class="text-[10px] px-2 py-1 rounded bg-white/10 text-amber-200">Central India</span>
-                <div class="flex items-center bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
-                  <button id="zoomOut" title="Zoom Out" class="px-2 py-1 text-xs font-bold hover:bg-slate-700">−</button>
-                  <button id="zoomReset" title="Reset View" class="px-2 py-1 text-[10px] font-bold hover:bg-slate-700">Fit</button>
-                  <button id="zoomIn" title="Zoom In" class="px-2 py-1 text-xs font-bold hover:bg-slate-700">+</button>
+          <div id="questionsGrid" class="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden"></div>
+          <aside id="mapPanel" class="hidden h-full min-h-0 flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="shrink-0 px-2.5 py-1.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <b id="mapState" class="f-sub block truncate">Madhya Pradesh</b>
+                <div id="mapCapital" class="f-meta text-slate-300 truncate">Capital: Bhopal</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="mapRegion" class="f-meta px-1.5 py-0.5 rounded bg-white/10 text-amber-200 whitespace-nowrap">Central India</span>
+                <div class="flex items-center bg-slate-800 rounded-md border border-slate-700 overflow-hidden">
+                  <button id="zoomOut" title="Zoom Out" class="px-1.5 py-0.5 f-btn font-bold hover:bg-slate-700">−</button>
+                  <button id="zoomReset" title="Reset View" class="px-1.5 py-0.5 f-meta font-bold hover:bg-slate-700">Fit</button>
+                  <button id="zoomIn" title="Zoom In" class="px-1.5 py-0.5 f-btn font-bold hover:bg-slate-700">+</button>
                 </div>
               </div>
             </div>
@@ -91,20 +117,22 @@
                 </g>
               </svg>
             </div>
-            <div id="mapLegend" class="shrink-0 p-2 border-t border-slate-200 grid grid-cols-3 gap-1.5"></div>
+            <div id="mapLegend" class="shrink-0 p-1.5 border-t border-slate-200 grid grid-cols-3 gap-1"></div>
           </aside>
         </div>
-        <div id="postBar" class="hidden shrink-0 bg-white rounded-2xl px-3 py-2 border border-emerald-200 flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase text-emerald-700">✓ All 6 Answers &amp; Map Locations Unlocked</span>
-          <div class="flex gap-2">
-            <button id="replay" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100">Replay Set</button>
-            <button id="nextSet" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Next Set</button>
-            <button id="chooseAnother" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 text-white">All Sets</button>
+
+        <div id="postBar" class="hidden shrink-0 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200 flex items-center justify-between gap-2">
+          <span class="f-meta font-extrabold uppercase text-emerald-700 truncate">✓ All 6 Answers &amp; Map Locations Unlocked</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="replay" class="px-2.5 py-1 rounded-lg f-btn font-bold bg-slate-100 whitespace-nowrap">Replay</button>
+            <button id="nextSet" class="px-2.5 py-1 rounded-lg f-btn font-bold bg-emerald-600 text-white whitespace-nowrap">Next Set</button>
+            <button id="chooseAnother" class="px-2.5 py-1 rounded-lg f-btn font-bold bg-indigo-950 text-white whitespace-nowrap">All Sets</button>
           </div>
         </div>
       </section>
     </div>
   </main>
+
 <script>
 const sets=[
 {title:"Set 1",subtitle:"Central, West, North, East & South",color:"from-amber-500 to-orange-600",items:[
@@ -154,7 +182,7 @@ const $=id=>document.getElementById(id);
 let current=null,phase="IDLE",remaining=60000,paused=false,timer=null,last=0,activeTab="ANSWERS",mapVisible=true,sound=true,ctx,zoom=1;
 function soundTone(f,d=.08){if(!sound)return;try{ctx??=new(window.AudioContext||webkitAudioContext);let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
 function renderSets(){
-  $("setsGrid").innerHTML=sets.map((s,i)=>`<article class="h-full min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden"><div><div class="h-1.5 bg-gradient-to-r ${s.color}"></div><div class="p-3 sm:p-4 lg:p-5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 border-slate-200">6 Questions · 1 Min</span><h2 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-slate-900 mt-1.5">${s.title}</h2><p class="text-xs sm:text-sm text-slate-500 line-clamp-2">${s.subtitle}</p></div></div><div class="px-3 pb-3"><button data-set="${i}" class="start w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Start Set →</button></div></article>`).join("");
+  $("setsGrid").innerHTML=sets.map((s,i)=>`<article class="h-full min-h-0 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden"><div><div class="h-1 bg-gradient-to-r ${s.color}"></div><div class="p-2.5 sm:p-3.5"><span class="px-2 py-0.5 rounded-full f-meta font-bold border bg-slate-50 border-slate-200">6 Questions · 1 Min</span><h2 class="f-title font-extrabold text-slate-900 mt-1">${s.title}</h2><p class="f-sub text-slate-500 line-clamp-2">${s.subtitle}</p></div></div><div class="px-2.5 pb-2.5"><button data-set="${i}" class="start w-full py-1.5 rounded-lg bg-slate-900 text-white f-btn font-bold">Start Set →</button></div></article>`).join("");
   document.querySelectorAll(".start").forEach(b=>b.onclick=()=>start(+b.dataset.set));
 }
 function showHome(){clearInterval(timer);phase="IDLE";$("homeView").classList.remove("hidden");$("quizView").classList.add("hidden");$("allSets").classList.add("hidden");$("mapToggle").classList.add("hidden")}
@@ -162,7 +190,7 @@ function start(i){
   current=sets[i];clearInterval(timer);phase="ACTIVE";paused=false;remaining=60000;last=performance.now();activeTab="ANSWERS";mapVisible=true;setZoom(1);
   $("homeView").classList.add("hidden");$("quizView").classList.remove("hidden");$("allSets").classList.remove("hidden");
   $("setBadge").textContent=current.title;$("quizHeading").textContent="Answer All 6 Questions Before 00:00";
-  $("phasePill").textContent="Round Active";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200";
+  $("phasePill").textContent="Round Active";$("phasePill").className="px-2 py-0.5 rounded-full f-meta font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 truncate";
   $("controls").classList.remove("hidden");$("mapToggle").classList.add("hidden");$("postBar").classList.add("hidden");
   $("pauseText").textContent="Pause";renderQuestions(false);updateLayout();updateVisual();
   timer=setInterval(tick,60);
@@ -170,9 +198,9 @@ function start(i){
 function renderQuestions(revealed){
   $("questionsGrid").innerHTML=current.items.map((q,i)=>{
     const answer=q[1].length>18?q[2]:q[1];
-    return `<article data-i="${i}" class="question-card h-full min-h-0 bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden ${revealed?"cursor-pointer":""}">
-      <div class="flex gap-2 overflow-hidden"><span class="num w-6 h-6 rounded-lg bg-indigo-950 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${i+1}</span><h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${q[0]}</h3></div>
-      ${revealed?`<div class="reveal mt-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-2.5 py-1.5"><div class="flex justify-between gap-1"><b class="text-xs">✓ ${answer}</b><span class="text-[9px] px-1 bg-black/20 rounded">Pin #${i+1}</span></div><div class="text-[9px] mt-1 text-emerald-100 flex justify-between"><span>Capital: <b>${q[4]}</b></span><span>${q[3]}</span></div></div>`:`<div class="mt-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] text-slate-400 font-bold">🔒 Answer hidden until 00:00</div>`}
+    return `<article data-i="${i}" class="question-card h-full min-h-0 bg-white rounded-xl p-2 border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden ${revealed?"cursor-pointer":""}">
+      <div class="flex gap-1.5 overflow-hidden"><span class="num w-5 h-5 rounded-md bg-indigo-950 text-white f-meta font-extrabold flex items-center justify-center shrink-0">${i+1}</span><h3 class="f-q font-bold text-slate-900">${q[0]}</h3></div>
+      ${revealed?`<div class="reveal mt-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-2 py-1"><div class="flex justify-between items-center gap-1"><b class="f-ans truncate">✓ ${answer}</b><span class="f-meta px-1 bg-black/20 rounded shrink-0">Pin #${i+1}</span></div><div class="f-meta mt-0.5 text-emerald-100 flex justify-between gap-1"><span class="truncate">Capital: <b>${q[4]}</b></span><span class="shrink-0">${q[3]}</span></div></div>`:`<div class="mt-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-2 py-1 f-meta text-slate-400 font-bold truncate">🔒 Answer hidden until 00:00</div>`}
     </article>`;
   }).join("");
   if(revealed)document.querySelectorAll(".question-card").forEach(el=>el.onclick=()=>highlight(+el.dataset.i));
@@ -186,8 +214,8 @@ function renderMap(){
     g.innerHTML=`<circle r="11" fill="#1e1b4b" stroke="#fff" stroke-width="2"/><text y="3.8" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">${i+1}</text>`;
     g.onclick=()=>highlight(i);$("pins").appendChild(g);
     let b=document.createElement("button");
-    b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[10px] min-w-0";
-    b.innerHTML=`<b class="w-4 h-4 rounded bg-indigo-950 text-white flex items-center justify-center shrink-0">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;
+    b.dataset.i=i;b.className="map-pill flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-slate-200 bg-white f-meta min-w-0";
+    b.innerHTML=`<b class="w-3.5 h-3.5 rounded bg-indigo-950 text-white flex items-center justify-center shrink-0">${i+1}</b><span class="truncate font-bold">${q[1]}</span>`;
     b.onclick=()=>highlight(i);$("mapLegend").appendChild(b);
   });
   highlight(0);
@@ -210,27 +238,27 @@ function updateLayout(){
   $("mobileTabs").classList.toggle("hidden",phase!=="REVEALED"||desktop);
   if(phase==="REVEALED"){
     if(desktop){
-      if(mapVisible){$("content").className="flex-1 min-h-0 grid grid-cols-12 gap-3 overflow-hidden";$("questionsGrid").className="col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 overflow-hidden";$("mapPanel").className="col-span-5 h-full min-h-0 flex flex-col";$("mapToggle").textContent="Hide Map"}
-      else{$("content").className="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden";$("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5 overflow-hidden";$("mapPanel").className="hidden";$("mapToggle").textContent="Show Map"}
+      if(mapVisible){$("content").className="flex-1 min-h-0 grid grid-cols-12 gap-2.5 overflow-hidden";$("questionsGrid").className="col-span-7 h-full min-h-0 grid grid-cols-2 grid-rows-3 gap-2 overflow-hidden";$("mapPanel").className="col-span-5 h-full min-h-0 flex flex-col";$("mapToggle").textContent="Hide Map"}
+      else{$("content").className="flex-1 min-h-0 grid grid-cols-1 gap-2 overflow-hidden";$("questionsGrid").className="h-full min-h-0 grid grid-cols-3 grid-rows-2 gap-2 overflow-hidden";$("mapPanel").className="hidden";$("mapToggle").textContent="Show Map"}
     }else{
       $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";
       if(activeTab==="MAP"){$("questionsGrid").classList.add("hidden");$("mapPanel").className="h-full min-h-0 flex flex-col"}
-      else{$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-2 overflow-hidden";$("mapPanel").className="hidden"}
+      else{$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-6 sm:grid-rows-3 gap-1.5 overflow-hidden";$("mapPanel").className="hidden"}
     }
   }else{
-    $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-2 overflow-hidden";$("mapPanel").className="hidden";
+    $("content").className="flex-1 min-h-0 grid grid-cols-1 overflow-hidden";$("questionsGrid").classList.remove("hidden");$("questionsGrid").className="h-full min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden";$("mapPanel").className="hidden";
   }
 }
 function reveal(){
   if(phase==="REVEALED")return;clearInterval(timer);phase="REVEALED";remaining=0;
   soundTone(523);setTimeout(()=>soundTone(659),100);setTimeout(()=>soundTone(784),200);
-  $("phasePill").textContent="Answers & Map Revealed";$("phasePill").className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200";
-  $("quizHeading").textContent=current.title+" - All 6 Answers & Map Locations";$("timer").textContent="00:00";$("timer").className="mono text-xl sm:text-2xl font-extrabold text-emerald-600";$("timerLabel").textContent="Complete";$("linear").style.width="0%";$("ring").style.strokeDashoffset="213.63";
+  $("phasePill").textContent="Answers & Map Revealed";$("phasePill").className="px-2 py-0.5 rounded-full f-meta font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200 truncate";
+  $("quizHeading").textContent=current.title+" - All 6 Answers & Map Locations";$("timer").textContent="00:00";$("timer").className="mono f-timer font-extrabold text-emerald-600";$("timerLabel").textContent="Complete";$("linear").style.width="0%";$("ring").style.strokeDashoffset="213.63";
   $("controls").classList.add("hidden");$("mapToggle").classList.remove("hidden");$("postBar").classList.remove("hidden");
-  let next=current===sets[sets.length-1]?1:sets.indexOf(current)+2;$("nextSet").textContent="Next Set (Set "+next+")";renderQuestions(true);renderMap();updateLayout();
+  let next=current===sets[sets.length-1]?1:sets.indexOf(current)+2;$("nextSet").textContent="Next (Set "+next+")";renderQuestions(true);renderMap();updateLayout();
 }
 function tick(){if(paused){last=performance.now();return}let now=performance.now();remaining=Math.max(0,remaining-(now-last));last=now;updateVisual();if(remaining<=0)reveal()}
-function updateVisual(){if(phase!=="ACTIVE")return;let sec=Math.ceil(remaining/1000),fraction=remaining/60000;$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("linear").style.width=(fraction*100)+"%";$("ring").style.strokeDashoffset=213.63*(1-fraction);$("ring").style.stroke=sec<=10?"#dc2626":sec<=20?"#d97706":"#10b981";$("timer").className="mono text-xl sm:text-2xl font-extrabold "+(sec<=10?"text-red-600":sec<=20?"text-amber-600":"text-slate-900")}
+function updateVisual(){if(phase!=="ACTIVE")return;let sec=Math.ceil(remaining/1000),fraction=remaining/60000;$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("linear").style.width=(fraction*100)+"%";$("ring").style.strokeDashoffset=213.63*(1-fraction);$("ring").style.stroke=sec<=10?"#dc2626":sec<=20?"#d97706":"#10b981";$("timer").className="mono f-timer font-extrabold "+(sec<=10?"text-red-600":sec<=20?"text-amber-600":"text-slate-900")}
 $("brandHome").onclick=$("allSets").onclick=showHome;$("chooseAnother").onclick=showHome;$("revealNow").onclick=reveal;$("reset").onclick=()=>start(sets.indexOf(current));$("replay").onclick=()=>start(sets.indexOf(current));$("nextSet").onclick=()=>start(current===sets[sets.length-1]?0:sets.indexOf(current)+1);
 $("pause").onclick=()=>{if(phase!=="ACTIVE")return;paused=!paused;$("pauseText").textContent=paused?"Resume":"Pause";last=performance.now()};
 $("mapToggle").onclick=()=>{if(phase!=="REVEALED")return;if(innerWidth>=1024)mapVisible=!mapVisible;else activeTab=activeTab==="MAP"?"ANSWERS":"MAP";updateLayout()};
